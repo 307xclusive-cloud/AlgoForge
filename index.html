@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AlgoForge Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080b10;--s1:#0d1117;--s2:#111820;--s3:#161f2e;
+  --border:#1c2a3d;--border2:#243347;
+  --a1:#00e5ff;--a2:#ff6b35;--a3:#7fff6b;--a4:#bf5fff;--a5:#ffcc00;
+  --text:#dce8f5;--muted:#4a6280;--danger:#ff3d5a;
+  --font-mono:'JetBrains Mono',monospace;
+  --font-ui:'DM Sans',sans-serif;
+  --font-display:'Bebas Neue',sans-serif;
+  --radius:12px;
+}
+[data-theme="light"] {
+  --bg:#f0f4f8;--s1:#ffffff;--s2:#e8edf5;--s3:#dce4ef;
+  --border:#c8d4e3;--border2:#b0c0d4;
+  --text:#0d1117;--muted:#5a7090;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 40% at 10% 0%,rgba(0,229,255,0.04) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 90% 100%,rgba(255,107,53,0.03) 0%,transparent 60%);pointer-events:none;z-index:0;}
+[data-theme="light"] body::before{display:none;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--s1);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ── HEADER ── */
+.header{position:sticky;top:0;z-index:200;background:rgba(8,11,16,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:14px;height:56px;}
+[data-theme="light"] .header{background:rgba(240,244,248,0.95);}
+.logo{font-family:var(--font-display);font-size:26px;letter-spacing:2px;color:var(--a1);line-height:1;white-space:nowrap;}
+.logo span{color:var(--a2);}
+.logo-sub{font-size:9px;font-family:var(--font-mono);color:var(--muted);letter-spacing:2px;margin-top:-2px;}
+.header-badge{background:linear-gradient(135deg,rgba(0,229,255,0.12),rgba(0,229,255,0.04));border:1px solid rgba(0,229,255,0.2);color:var(--a1);font-size:9px;font-family:var(--font-mono);padding:3px 8px;border-radius:3px;letter-spacing:1px;white-space:nowrap;}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.icon-btn{background:var(--s2);border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.15s;flex-shrink:0;}
+.icon-btn:hover{border-color:var(--a1);color:var(--a1);}
+.lib-badge{font-size:10px;font-family:var(--font-mono);color:var(--muted);background:var(--s2);border:1px solid var(--border);padding:4px 10px;border-radius:6px;cursor:pointer;transition:.15s;white-space:nowrap;}
+.lib-badge:hover{border-color:var(--a1);color:var(--a1);}
+
+/* ── DROPDOWN NAV ── */
+.nav-wrap{position:relative;z-index:150;background:var(--s1);border-bottom:1px solid var(--border);}
+.nav-mobile-btn{display:flex;width:100%;padding:13px 20px;background:var(--s1);border:none;color:var(--text);font-family:var(--font-mono);font-size:13px;cursor:pointer;align-items:center;gap:10px;border-bottom:1px solid var(--border);font-weight:500;}
+.nav-mobile-btn .arrow{margin-left:auto;transition:transform .2s;color:var(--muted);}
+.nav-mobile-btn.open .arrow{transform:rotate(180deg);}
+.nav-mobile-btn:hover{background:var(--s2);}
+.nav{display:none;flex-direction:column;padding:0;border-bottom:1px solid var(--border);background:var(--s1);}
+.nav.mobile-open{display:flex;}
+.nav-tab{padding:13px 20px;font-size:13px;font-family:var(--font-mono);color:var(--muted);cursor:pointer;border-left:3px solid transparent;white-space:nowrap;transition:.15s;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.nav-tab:last-child{border-bottom:none;}
+.nav-tab:hover{color:var(--text);background:rgba(0,229,255,0.03);}
+.nav-tab.active{color:var(--a1);border-left-color:var(--a1);background:rgba(0,229,255,0.04);}
+
+/* ── PAGES ── */
+.page{display:none;padding:18px 20px;position:relative;z-index:1;}
+.page.active{display:block;}
+
+/* ── SPLIT LAYOUT ── */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.split.collapsed .input-panel{display:none;}
+.split.collapsed{grid-template-columns:1fr;}
+
+/* ── CARDS ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;}
+.card-head{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--s2);display:flex;align-items:center;gap:8px;}
+.card-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.card-title{font-size:10px;font-family:var(--font-mono);color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.card-actions{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.card-body{padding:16px;flex:1;display:flex;flex-direction:column;gap:12px;}
+
+/* ── FORM ── */
+label{font-size:10px;font-family:var(--font-mono);color:var(--muted);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:4px;}
+textarea,select,input[type=text],input[type=number]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--font-ui);font-size:13px;padding:9px 12px;outline:none;transition:.15s;resize:none;}
+textarea:focus,select:focus,input:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(0,229,255,0.06);}
+select option{background:var(--s2);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* ── TAGS ── */
+.tags{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{background:var(--s2);border:1px solid var(--border);border-radius:5px;padding:5px 10px;font-size:11px;cursor:pointer;transition:.15s;color:var(--muted);font-family:var(--font-mono);user-select:none;}
+.tag:hover{border-color:var(--a1);color:var(--a1);}
+.tag.active{background:rgba(0,229,255,0.08);border-color:var(--a1);color:var(--a1);}
+
+/* ── BUTTONS ── */
+.btn{padding:11px 18px;border-radius:8px;font-family:var(--font-ui);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px;justify-content:center;}
+.btn-primary{background:linear-gradient(135deg,var(--a1),#0099bb);color:#000;width:100%;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,229,255,0.25);}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-tv{background:linear-gradient(135deg,#2962ff,#1a3fd4);color:#fff;width:100%;}
+.btn-tv:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(41,98,255,0.3);}
+.btn-tv:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-sm{padding:5px 12px;border-radius:5px;font-size:11px;font-family:var(--font-mono);background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:.15s;white-space:nowrap;}
+.btn-sm:hover{border-color:var(--a1);color:var(--a1);}
+.btn-sm.success{border-color:var(--a3);color:var(--a3);}
+.btn-sm.orange{border-color:var(--a2);color:var(--a2);}
+
+/* ── CODE OUTPUT ── */
+.code-out{flex:1;padding:14px;font-family:var(--font-mono);font-size:12px;line-height:1.75;color:var(--text);background:var(--bg);overflow-y:auto;white-space:pre-wrap;min-height:360px;max-height:70vh;}
+.kw{color:#bf5fff;}.fn{color:#00e5ff;}.str{color:#7fff6b;}.num{color:#ffcc00;}.comment{color:#2a4060;font-style:italic;}.type{color:#ff6b35;}
+[data-theme="light"] .kw{color:#7b2fff;}[data-theme="light"] .fn{color:#0066cc;}[data-theme="light"] .str{color:#227722;}[data-theme="light"] .num{color:#cc6600;}[data-theme="light"] .comment{color:#8899aa;}[data-theme="light"] .type{color:#cc3300;}
+
+/* ── PLACEHOLDER ── */
+.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:40px;text-align:center;min-height:280px;}
+.ph-icon{font-size:38px;opacity:.2;}
+.ph-text{color:var(--muted);font-size:13px;line-height:1.6;}
+
+/* ── ANIMATED LOADER ── */
+.loader-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:20px;padding:40px;min-height:280px;}
+.loader-ring{position:relative;width:52px;height:52px;}
+.loader-ring svg{animation:spin 1s linear infinite;width:52px;height:52px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loader-steps{display:flex;flex-direction:column;gap:8px;width:100%;max-width:220px;}
+.loader-step{display:flex;align-items:center;gap:10px;font-size:12px;font-family:var(--font-mono);color:var(--muted);transition:color .3s;}
+.loader-step.active{color:var(--a1);}
+.loader-step.done{color:var(--a3);}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .3s;}
+.loader-step.active .step-dot{background:var(--a1);box-shadow:0 0 8px var(--a1);animation:pulse 1s ease-in-out infinite;}
+.loader-step.done .step-dot{background:var(--a3);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.loader-txt{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:center;}
+
+/* ── AI RESPONSE ── */
+.ai-response{padding:16px;font-size:13px;line-height:1.7;color:var(--text);overflow-y:auto;max-height:70vh;min-height:280px;}
+.ai-response h3{color:var(--a1);font-size:11px;font-family:var(--font-mono);margin:16px 0 6px;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:4px;}
+.ai-response p{margin-bottom:8px;color:var(--muted);font-size:13px;}
+.ai-response li{color:var(--muted);margin-bottom:4px;font-size:13px;padding-left:4px;}
+
+/* ── INFO BOXES ── */
+.info-box{background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.1);border-radius:7px;padding:10px 13px;font-size:12px;color:var(--muted);line-height:1.5;}
+.info-box strong{color:var(--a1);}.info-box code{color:var(--a1);font-family:var(--font-mono);}
+.warn-box{background:rgba(255,107,53,0.04);border:1px solid rgba(255,107,53,0.1);border-radius:7px;padding:10px 13px;font-size:12px;color:var(--muted);line-height:1.5;}
+.warn-box strong{color:var(--a2);}
+.err-box{background:rgba(255,61,90,0.08);border:1px solid rgba(255,61,90,0.25);border-radius:7px;padding:10px 14px;color:var(--danger);font-size:12px;font-family:var(--font-mono);margin:12px;}
+
+/* ── RISK CALC ── */
+.calc-result{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;}
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);}
+.calc-row:last-child{border-bottom:none;}
+.calc-label{font-size:11px;color:var(--muted);font-family:var(--font-mono);}
+.calc-value{font-size:14px;font-weight:600;font-family:var(--font-mono);color:var(--a1);}
+.calc-value.green{color:var(--a3);}.calc-value.orange{color:var(--a2);}.calc-value.red{color:var(--danger);}
+.divider{height:1px;background:var(--border);margin:4px 0;}
+
+/* ── LIBRARY ── */
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.lib-card{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:.15s;position:relative;}
+.lib-card:hover{border-color:var(--a1);transform:translateY(-2px);}
+.lib-card-name{font-size:13px;font-weight:600;margin-bottom:5px;color:var(--text);}
+.lib-card-meta{font-size:10px;font-family:var(--font-mono);color:var(--muted);margin-bottom:8px;}
+.lib-card-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.lib-tag{font-size:10px;font-family:var(--font-mono);padding:2px 7px;border-radius:3px;background:rgba(0,229,255,0.08);color:var(--a1);border:1px solid rgba(0,229,255,0.15);}
+.lib-empty{text-align:center;padding:60px 20px;color:var(--muted);font-size:13px;}
+.lib-actions{position:absolute;top:10px;right:10px;opacity:0;transition:.15s;}
+.lib-card:hover .lib-actions{opacity:1;}
+
+/* ── MODALS ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:16px;}
+.overlay.open{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--border2);border-radius:14px;padding:22px;width:100%;max-height:90vh;overflow-y:auto;}
+.modal-sm{max-width:420px;}
+.modal-lg{max-width:740px;}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.modal-title{font-size:14px;font-weight:600;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;padding:0 4px;}
+.modal-close:hover{color:var(--text);}
+
+/* ── TRADINGVIEW GUIDE ── */
+.tv-steps{display:flex;flex-direction:column;gap:12px;margin:16px 0;}
+.tv-step{display:flex;gap:14px;align-items:flex-start;}
+.tv-num{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a1),#0099bb);color:#000;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tv-step-text{font-size:13px;color:var(--muted);line-height:1.5;padding-top:4px;}
+.tv-step-text strong{color:var(--text);}
+.tv-img-hint{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:12px;font-family:var(--font-mono);color:var(--a1);margin-top:6px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:20px;background:var(--s2);border:1px solid var(--a3);color:var(--a3);padding:11px 18px;border-radius:8px;font-size:12px;font-family:var(--font-mono);z-index:9999;animation:slideUp .25s ease;pointer-events:none;}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+/* ── SAVE MODAL ── */
+.save-actions{display:flex;gap:10px;margin-top:14px;}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  .header{padding:0 14px;gap:10px;}
+  .logo{font-size:22px;}
+  .logo-sub{display:none;}
+  .header-badge{display:none;}
+  /* nav already dropdown-only on all sizes */
+  .split{grid-template-columns:1fr;}
+  .page{padding:14px;}
+  .grid2{grid-template-columns:1fr;}
+  .card-actions{gap:4px;}
+  .btn-sm{padding:4px 8px;font-size:10px;}
+  .code-out{min-height:300px;max-height:55vh;font-size:11px;}
+  .lib-grid{grid-template-columns:1fr;}
+}
+@media(max-width:480px){
+  .split{gap:12px;}
+  .card-body{padding:12px;gap:10px;}
+}
+
+/* ── MULTI-SELECT DROPDOWN ── */
+.ms-wrap{position:relative;width:100%;}
+.ms-trigger{
+  width:100%;background:var(--bg);border:1px solid var(--border);
+  border-radius:7px;color:var(--text);font-family:var(--font-ui);
+  font-size:13px;padding:9px 36px 9px 12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:.15s;user-select:none;min-height:40px;flex-wrap:wrap;gap:4px;
+}
+.ms-trigger:hover{border-color:var(--a1);}
+.ms-trigger.open{border-color:var(--a1);box-shadow:0 0 0 3px rgba(0,229,255,0.06);}
+.ms-arrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:11px;pointer-events:none;transition:transform .2s;}
+.ms-trigger.open + .ms-dropdown .ms-arrow,
+.ms-wrap.open .ms-arrow{transform:translateY(-50%) rotate(180deg);}
+.ms-placeholder{color:var(--muted);font-size:13px;}
+.ms-chip{
+  background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.25);
+  color:var(--a1);border-radius:4px;padding:2px 6px 2px 8px;
+  font-size:11px;font-family:var(--font-mono);display:inline-flex;
+  align-items:center;gap:5px;white-space:nowrap;
+}
+.ms-chip-x{cursor:pointer;opacity:.6;font-size:13px;line-height:1;}
+.ms-chip-x:hover{opacity:1;}
+.ms-dropdown{
+  display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+  background:var(--s2);border:1px solid var(--border2);border-radius:10px;
+  z-index:300;box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  max-height:260px;overflow-y:auto;padding:6px;
+}
+.ms-wrap.open .ms-dropdown{display:block;}
+.ms-search{
+  width:100%;background:var(--bg);border:1px solid var(--border);
+  border-radius:6px;color:var(--text);font-family:var(--font-ui);
+  font-size:12px;padding:7px 10px;outline:none;margin-bottom:6px;
+}
+.ms-search:focus{border-color:var(--a1);}
+.ms-option{
+  padding:9px 12px;border-radius:6px;cursor:pointer;font-size:13px;
+  display:flex;align-items:center;gap:10px;transition:.1s;color:var(--text);
+}
+.ms-option:hover{background:rgba(0,229,255,0.06);}
+.ms-option.selected{color:var(--a1);}
+.ms-option .ms-check{
+  width:16px;height:16px;border-radius:4px;border:1px solid var(--border2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;background:var(--bg);transition:.1s;
+}
+.ms-option.selected .ms-check{background:var(--a1);border-color:var(--a1);color:#000;}
+.ms-divider{height:1px;background:var(--border);margin:4px 0;}
+.ms-select-all{
+  padding:7px 12px;border-radius:6px;cursor:pointer;font-size:11px;
+  font-family:var(--font-mono);color:var(--muted);display:flex;
+  align-items:center;gap:8px;transition:.1s;
+}
+.ms-select-all:hover{color:var(--a1);}
+.ms-option-hidden{display:none;}
+
+/* ── TOOL CARDS (welcome page) ── */
+.tool-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:4px;}
+.tool-card:hover{border-color:var(--a1);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,229,255,0.08);}
+.tool-card-icon{font-size:24px;margin-bottom:4px;}
+.tool-card-name{font-size:13px;font-weight:600;color:var(--text);}
+.tool-card-desc{font-size:12px;color:var(--muted);line-height:1.4;}
+
+/* ── HEADER LOGO SVG ── */
+.header-logo-svg{height:40px;width:auto;display:block;}
+.header-logo-link{cursor:pointer;flex-shrink:0;}
+@media(max-width:480px){.header-logo-svg{height:32px;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo-link" onclick="switchTab('welcome')" title="AlgoForge Pro">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160" class="header-logo-svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0f0a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0d1a0d;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00cc66;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="arrowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00ffcc;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softglow">
+      <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="iconClip">
+      <rect x="10" y="10" width="140" height="140" rx="20"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="480" height="160" rx="16" fill="url(#bgGrad)"/>
+
+  <!-- Subtle grid lines -->
+  <line x1="10" y1="40" x2="150" y2="40" stroke="#1a2e1a" stroke-width="0.5"/>
+  <line x1="10" y1="60" x2="150" y2="60" stroke="#1a2e1a" stroke-width="0.5"/>
+  <line x1="10" y1="80" x2="150" y2="80" stroke="#1a2e1a" stroke-width="0.5"/>
+  <line x1="10" y1="100" x2="150" y2="100" stroke="#1a2e1a" stroke-width="0.5"/>
+  <line x1="10" y1="120" x2="150" y2="120" stroke="#1a2e1a" stroke-width="0.5"/>
+
+  <!-- Icon background panel -->
+  <rect x="10" y="10" width="140" height="140" rx="20" fill="#0d160d" stroke="#1e3a1e" stroke-width="1.5"/>
+
+  <!-- Candlestick chart group (clipped inside icon) -->
+  <g clip-path="url(#iconClip)">
+
+    <!-- Chart floor line -->
+    <line x1="20" y1="128" x2="140" y2="128" stroke="#1e3a1e" stroke-width="1"/>
+
+    <!-- Candlestick 1 — bearish (red) -->
+    <line x1="42" y1="48" x2="42" y2="110" stroke="#ff4466" stroke-width="1.5" opacity="0.7"/>
+    <rect x="36" y="60" width="12" height="36" rx="2" fill="#ff4466" opacity="0.85"/>
+
+    <!-- Candlestick 2 — bearish small -->
+    <line x1="66" y1="70" x2="66" y2="112" stroke="#ff4466" stroke-width="1.5" opacity="0.5"/>
+    <rect x="60" y="78" width="12" height="24" rx="2" fill="#ff4466" opacity="0.6"/>
+
+    <!-- Candlestick 3 — bullish (green, big breakout) -->
+    <line x1="90" y1="42" x2="90" y2="115" stroke="#00ff88" stroke-width="1.5" filter="url(#glow)"/>
+    <rect x="84" y="50" width="12" height="52" rx="2" fill="url(#greenGrad)" filter="url(#glow)"/>
+
+    <!-- Candlestick 4 — bullish -->
+    <line x1="114" y1="38" x2="114" y2="92" stroke="#00ff88" stroke-width="1.5" filter="url(#glow)"/>
+    <rect x="108" y="44" width="12" height="38" rx="2" fill="url(#greenGrad)" filter="url(#glow)"/>
+
+    <!-- Upward arrow breakthrough -->
+    <polyline points="30,105 55,88 80,92 110,52 132,28" fill="none" stroke="#00ff88" stroke-width="2" stroke-dasharray="4 2" opacity="0.4"/>
+
+    <!-- Arrow head pointing up-right -->
+    <polygon points="138,22 122,26 128,38" fill="#00ff88" filter="url(#softglow)"/>
+
+  </g>
+
+  <!-- Divider line between icon and text -->
+  <line x1="162" y1="20" x2="162" y2="140" stroke="#1e3a1e" stroke-width="1"/>
+
+  <!-- ALGO text -->
+  <text x="182" y="88"
+    font-family="'Arial Black', 'Arial', sans-serif"
+    font-size="54"
+    font-weight="900"
+    letter-spacing="2"
+    fill="#00ff88"
+    filter="url(#glow)">ALGO</text>
+
+  <!-- FORGE text -->
+  <text x="182" y="130"
+    font-family="'Arial Black', 'Arial', sans-serif"
+    font-size="38"
+    font-weight="900"
+    letter-spacing="8"
+    fill="#ffffff"
+    opacity="0.9">FORGE</text>
+
+  <!-- PRO badge -->
+  <rect x="380" y="18" width="52" height="22" rx="5" fill="#00ff88" opacity="0.15" stroke="#00ff88" stroke-width="1"/>
+  <text x="406" y="33"
+    font-family="'Arial', sans-serif"
+    font-size="11"
+    font-weight="700"
+    letter-spacing="2"
+    fill="#00ff88"
+    text-anchor="middle">PRO</text>
+
+  <!-- Tagline -->
+  <text x="182" y="150"
+    font-family="'Arial', sans-serif"
+    font-size="10"
+    letter-spacing="3"
+    fill="#2a6e2a"
+    opacity="0.9">ALGORITHMIC TRADING SUITE</text>
+
+  <!-- Subtle corner accent dots -->
+  <circle cx="460" cy="140" r="2" fill="#00ff88" opacity="0.3"/>
+  <circle cx="452" cy="140" r="1.5" fill="#00ff88" opacity="0.2"/>
+  <circle cx="444" cy="140" r="1" fill="#00ff88" opacity="0.1"/>
+</svg>
+
+  </div>
+  <div class="header-badge">11 TOOLS</div>
+  <div class="header-right">
+    <div class="lib-badge" onclick="switchTab('library')">📚 <span id="libCountBadge">0</span></div>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <button class="nav-mobile-btn" id="navToggle" onclick="toggleMobileNav()">
+    <span id="navActiveLabel">🛠 Select a Tool</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="nav" id="navMenu">
+    <div class="nav-tab active" onclick="switchTab('generator')" data-tab="generator" data-label="⚡ Strategy Builder">⚡ Strategy Builder</div>
+    <div class="nav-tab" onclick="switchTab('indicator')" data-tab="indicator" data-label="📈 Indicator Builder">📈 Indicator Builder</div>
+    <div class="nav-tab" onclick="switchTab('fixer')" data-tab="fixer" data-label="🔧 Error Fixer">🔧 Error Fixer</div>
+    <div class="nav-tab" onclick="switchTab('explainer')" data-tab="explainer" data-label="🧠 Script Explainer">🧠 Script Explainer</div>
+    <div class="nav-tab" onclick="switchTab('alerts')" data-tab="alerts" data-label="🔔 Alert Generator">🔔 Alert Generator</div>
+    <div class="nav-tab" onclick="switchTab('htf')" data-tab="htf" data-label="🕐 HTF Builder">🕐 HTF Builder</div>
+    <div class="nav-tab" onclick="switchTab('backtest')" data-tab="backtest" data-label="📊 Backtest Analyser">📊 Backtest Analyser</div>
+    <div class="nav-tab" onclick="switchTab('risk')" data-tab="risk" data-label="💰 Risk Calculator">💰 Risk Calculator</div>
+    <div class="nav-tab" onclick="switchTab('library')" data-tab="library" data-label="📚 Script Library">📚 Script Library</div>
+    <div class="nav-tab" onclick="switchTab('mt5ea')" data-tab="mt5ea" data-label="🤖 MT5 EA Builder">🤖 MT5 EA Builder</div>
+    <div class="nav-tab" onclick="switchTab('mt5ind')" data-tab="mt5ind" data-label="📉 MT5 Indicator">📉 MT5 Indicator</div>
+  </div>
+</div>
+
+<!-- WELCOME PAGE -->
+<div class="page active" id="page-welcome">
+  <div style="max-width:600px;margin:60px auto 0;text-align:center;padding:20px;">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160" style="height:90px;width:auto;margin:0 auto 8px;display:block;">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0f0a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0d1a0d;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00cc66;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="arrowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00ffcc;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softglow">
+      <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="iconClip">
+      <rect x="10" y="10" width="140" height="140" rx="20"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="480" height="160" rx="16" fill="url(#bgGrad)"/>
+
+  <!-- Subtle grid lines -->
+  <line x1="10" y1="40" x2="150" y2="40" stroke="#1a2e1a" stroke-width="0.5"/>
+  <line x1="10" y1="60" x2="150" y2="60" stroke="#1a2e1a" stroke-width="0.5"/>
+  <line x1="10" y1="80" x2="150" y2="80" stroke="#1a2e1a" stroke-width="0.5"/>
+  <line x1="10" y1="100" x2="150" y2="100" stroke="#1a2e1a" stroke-width="0.5"/>
+  <line x1="10" y1="120" x2="150" y2="120" stroke="#1a2e1a" stroke-width="0.5"/>
+
+  <!-- Icon background panel -->
+  <rect x="10" y="10" width="140" height="140" rx="20" fill="#0d160d" stroke="#1e3a1e" stroke-width="1.5"/>
+
+  <!-- Candlestick chart group (clipped inside icon) -->
+  <g clip-path="url(#iconClip)">
+
+    <!-- Chart floor line -->
+    <line x1="20" y1="128" x2="140" y2="128" stroke="#1e3a1e" stroke-width="1"/>
+
+    <!-- Candlestick 1 — bearish (red) -->
+    <line x1="42" y1="48" x2="42" y2="110" stroke="#ff4466" stroke-width="1.5" opacity="0.7"/>
+    <rect x="36" y="60" width="12" height="36" rx="2" fill="#ff4466" opacity="0.85"/>
+
+    <!-- Candlestick 2 — bearish small -->
+    <line x1="66" y1="70" x2="66" y2="112" stroke="#ff4466" stroke-width="1.5" opacity="0.5"/>
+    <rect x="60" y="78" width="12" height="24" rx="2" fill="#ff4466" opacity="0.6"/>
+
+    <!-- Candlestick 3 — bullish (green, big breakout) -->
+    <line x1="90" y1="42" x2="90" y2="115" stroke="#00ff88" stroke-width="1.5" filter="url(#glow)"/>
+    <rect x="84" y="50" width="12" height="52" rx="2" fill="url(#greenGrad)" filter="url(#glow)"/>
+
+    <!-- Candlestick 4 — bullish -->
+    <line x1="114" y1="38" x2="114" y2="92" stroke="#00ff88" stroke-width="1.5" filter="url(#glow)"/>
+    <rect x="108" y="44" width="12" height="38" rx="2" fill="url(#greenGrad)" filter="url(#glow)"/>
+
+    <!-- Upward arrow breakthrough -->
+    <polyline points="30,105 55,88 80,92 110,52 132,28" fill="none" stroke="#00ff88" stroke-width="2" stroke-dasharray="4 2" opacity="0.4"/>
+
+    <!-- Arrow head pointing up-right -->
+    <polygon points="138,22 122,26 128,38" fill="#00ff88" filter="url(#softglow)"/>
+
+  </g>
+
+  <!-- Divider line between icon and text -->
+  <line x1="162" y1="20" x2="162" y2="140" stroke="#1e3a1e" stroke-width="1"/>
+
+  <!-- ALGO text -->
+  <text x="182" y="88"
+    font-family="'Arial Black', 'Arial', sans-serif"
+    font-size="54"
+    font-weight="900"
+    letter-spacing="2"
+    fill="#00ff88"
+    filter="url(#glow)">ALGO</text>
+
+  <!-- FORGE text -->
+  <text x="182" y="130"
+    font-family="'Arial Black', 'Arial', sans-serif"
+    font-size="38"
+    font-weight="900"
+    letter-spacing="8"
+    fill="#ffffff"
+    opacity="0.9">FORGE</text>
+
+  <!-- PRO badge -->
+  <rect x="380" y="18" width="52" height="22" rx="5" fill="#00ff88" opacity="0.15" stroke="#00ff88" stroke-width="1"/>
+  <text x="406" y="33"
+    font-family="'Arial', sans-serif"
+    font-size="11"
+    font-weight="700"
+    letter-spacing="2"
+    fill="#00ff88"
+    text-anchor="middle">PRO</text>
+
+  <!-- Tagline -->
+  <text x="182" y="150"
+    font-family="'Arial', sans-serif"
+    font-size="10"
+    letter-spacing="3"
+    fill="#2a6e2a"
+    opacity="0.9">ALGORITHMIC TRADING SUITE</text>
+
+  <!-- Subtle corner accent dots -->
+  <circle cx="460" cy="140" r="2" fill="#00ff88" opacity="0.3"/>
+  <circle cx="452" cy="140" r="1.5" fill="#00ff88" opacity="0.2"/>
+  <circle cx="444" cy="140" r="1" fill="#00ff88" opacity="0.1"/>
+</svg>
+
+    <div style="font-size:14px;color:var(--muted);margin-bottom:40px;line-height:1.6;">Your complete algorithmic trading toolkit.<br>Pine Script v6 · MQL5 · MT5 EA · Risk Tools.<br>Select a tool above to get started.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;">
+      <div class="tool-card" onclick="switchTab('generator')">
+        <div class="tool-card-icon">⚡</div>
+        <div class="tool-card-name">Strategy Builder</div>
+        <div class="tool-card-desc">Generate complete trading strategies</div>
+      </div>
+      <div class="tool-card" onclick="switchTab('indicator')">
+        <div class="tool-card-icon">📈</div>
+        <div class="tool-card-name">Indicator Builder</div>
+        <div class="tool-card-desc">Build standalone chart indicators</div>
+      </div>
+      <div class="tool-card" onclick="switchTab('fixer')">
+        <div class="tool-card-icon">🔧</div>
+        <div class="tool-card-name">Error Fixer</div>
+        <div class="tool-card-desc">Fix broken Pine Script instantly</div>
+      </div>
+      <div class="tool-card" onclick="switchTab('explainer')">
+        <div class="tool-card-icon">🧠</div>
+        <div class="tool-card-name">Script Explainer</div>
+        <div class="tool-card-desc">Understand any script in plain English</div>
+      </div>
+      <div class="tool-card" onclick="switchTab('alerts')">
+        <div class="tool-card-icon">🔔</div>
+        <div class="tool-card-name">Alert Generator</div>
+        <div class="tool-card-desc">Add webhook alerts to your strategy</div>
+      </div>
+      <div class="tool-card" onclick="switchTab('htf')">
+        <div class="tool-card-icon">🕐</div>
+        <div class="tool-card-name">HTF Builder</div>
+        <div class="tool-card-desc">Add multi-timeframe confluence</div>
+      </div>
+      <div class="tool-card" onclick="switchTab('backtest')">
+        <div class="tool-card-icon">📊</div>
+        <div class="tool-card-name">Backtest Analyser</div>
+        <div class="tool-card-desc">Get a verdict on your backtest results</div>
+      </div>
+      <div class="tool-card" onclick="switchTab('risk')">
+        <div class="tool-card-icon">💰</div>
+        <div class="tool-card-name">Risk Calculator</div>
+        <div class="tool-card-desc">Calculate position size & R:R</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="tool-card" onclick="switchTab('mt5ea')">
+        <div class="tool-card-icon">🤖</div>
+        <div class="tool-card-name">MT5 EA Builder</div>
+        <div class="tool-card-desc">Generate Expert Advisors for MetaTrader 5</div>
+      </div>
+      <div class="tool-card" onclick="switchTab('mt5ind')">
+        <div class="tool-card-icon">📉</div>
+        <div class="tool-card-name">MT5 Indicator</div>
+        <div class="tool-card-desc">Build custom MT5 chart indicators</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="tool-card" onclick="switchTab('library')" style="text-align:center;">
+        <div class="tool-card-icon">📚</div>
+        <div class="tool-card-name">Script Library</div>
+        <div class="tool-card-desc">View and manage your saved scripts</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GENERATOR -->
+<div class="page" id="page-generator">
+  <div class="split" id="g-split">
+    <div class="card input-panel">
+      <div class="card-head"><div class="card-dot" style="background:var(--a1);box-shadow:0 0 6px var(--a1)"></div><span class="card-title">Strategy Builder</span></div>
+      <div class="card-body">
+        <div><label>Strategy Type</label>
+        <div class="ms-wrap" id="ms-strat">
+          <div class="ms-trigger" onclick="toggleMS('ms-strat')">
+            <span class="ms-placeholder" id="ms-strat-ph">Select strategy types...</span>
+          </div>
+          <span class="ms-arrow">▼</span>
+          <div class="ms-dropdown">
+            <input class="ms-search" placeholder="Search..." oninput="filterMS('ms-strat',this.value)">
+            <div class="ms-select-all" onclick="selectAllMS('ms-strat')">☑ Select All</div>
+            <div class="ms-divider"></div>
+            <div class="ms-option" data-val="trend following" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>Trend Following</div>
+            <div class="ms-option" data-val="mean reversion" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>Mean Reversion</div>
+            <div class="ms-option" data-val="breakout" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>Breakout</div>
+            <div class="ms-option" data-val="smart money concepts (SMC)" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>SMC / Smart Money</div>
+            <div class="ms-option" data-val="scalping" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>Scalping</div>
+            <div class="ms-option" data-val="swing trading" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>Swing Trading</div>
+            <div class="ms-option" data-val="momentum" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>Momentum</div>
+            <div class="ms-option" data-val="price action" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>Price Action</div>
+            <div class="ms-option" data-val="grid trading" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>Grid Trading</div>
+            <div class="ms-option" data-val="news trading" onclick="toggleMSOption(this,'ms-strat')"><div class="ms-check"></div>News Trading</div>
+          </div>
+        </div>
+        </div>
+        <div><label>Indicators / Concepts</label>
+        <div class="ms-wrap" id="ms-ind">
+          <div class="ms-trigger" onclick="toggleMS('ms-ind')">
+            <span class="ms-placeholder" id="ms-ind-ph">Select indicators...</span>
+          </div>
+          <span class="ms-arrow">▼</span>
+          <div class="ms-dropdown">
+            <input class="ms-search" placeholder="Search..." oninput="filterMS('ms-ind',this.value)">
+            <div class="ms-select-all" onclick="selectAllMS('ms-ind')">☑ Select All</div>
+            <div class="ms-divider"></div>
+            <div class="ms-option" data-val="EMA" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>EMA (Exponential Moving Average)</div>
+            <div class="ms-option" data-val="SMA" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>SMA (Simple Moving Average)</div>
+            <div class="ms-option" data-val="RSI" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>RSI (Relative Strength Index)</div>
+            <div class="ms-option" data-val="MACD" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>MACD</div>
+            <div class="ms-option" data-val="Bollinger Bands" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Bollinger Bands</div>
+            <div class="ms-option" data-val="ATR" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>ATR (Average True Range)</div>
+            <div class="ms-option" data-val="VWAP" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>VWAP</div>
+            <div class="ms-option" data-val="Stochastic" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Stochastic Oscillator</div>
+            <div class="ms-option" data-val="ADX" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>ADX (Trend Strength)</div>
+            <div class="ms-option" data-val="CCI" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>CCI (Commodity Channel Index)</div>
+            <div class="ms-option" data-val="Williams %R" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Williams %R</div>
+            <div class="ms-option" data-val="Ichimoku Cloud" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Ichimoku Cloud</div>
+            <div class="ms-option" data-val="Pivot Points" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Pivot Points</div>
+            <div class="ms-option" data-val="Support and Resistance" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Support & Resistance</div>
+            <div class="ms-option" data-val="Fair Value Gaps (FVG)" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Fair Value Gaps (FVG)</div>
+            <div class="ms-option" data-val="Break of Structure (BOS)" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Break of Structure (BOS)</div>
+            <div class="ms-option" data-val="Change of Character (CHoCH)" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Change of Character (CHoCH)</div>
+            <div class="ms-option" data-val="Order Blocks" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Order Blocks</div>
+            <div class="ms-option" data-val="Liquidity Sweeps" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Liquidity Sweeps</div>
+            <div class="ms-option" data-val="Imbalance Zones" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Imbalance Zones</div>
+            <div class="ms-option" data-val="Volume Profile" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Volume Profile</div>
+            <div class="ms-option" data-val="Fibonacci Retracement" onclick="toggleMSOption(this,'ms-ind')"><div class="ms-check"></div>Fibonacci Retracement</div>
+          </div>
+        </div>
+        </div>
+        <div class="grid2">
+          <div><label>Asset</label><select id="g-asset"><option>Forex</option><option>Crypto</option><option>Stocks</option><option>Indices</option><option>Commodities</option></select></div>
+          <div><label>Timeframe</label><select id="g-tf"><option value="1">1m</option><option value="5">5m</option><option value="15">15m</option><option value="60" selected>1h</option><option value="240">4h</option><option value="D">1D</option></select></div>
+        </div>
+        <div><label>Risk Management</label><div class="tags" id="g-riskTags">
+          <span class="tag" data-val="ATR-based stop loss">ATR SL</span><span class="tag" data-val="fixed percentage stop loss">% SL</span><span class="tag" data-val="2:1 risk reward">2:1 RR</span><span class="tag" data-val="3:1 risk reward">3:1 RR</span><span class="tag" data-val="trailing stop">Trail Stop</span><span class="tag" data-val="breakeven stop">Breakeven</span>
+        </div></div>
+        <div><label>Describe Strategy (optional)</label><textarea id="g-desc" rows="4" placeholder="e.g. Enter long when price sweeps liquidity below swing low, BOS forms to upside, retest order block on 15m with HTF bullish bias..."></textarea></div>
+        <button class="btn btn-primary" id="g-btn" onclick="runGenerator()">⚡ Generate Strategy</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-dot" style="background:var(--a3);box-shadow:0 0 6px var(--a3)"></div><span class="card-title">Generated Script</span>
+        <div class="card-actions">
+          <button class="btn-sm" id="g-copy" onclick="copyCode('g-code','g-copy')" style="display:none">Copy</button>
+          <button class="btn-sm orange" id="g-save" onclick="openSave('g-code','strategy')" style="display:none">Save</button>
+          <button class="btn-sm" id="g-tv" onclick="openTVGuide('g-code')" style="display:none;border-color:#2962ff;color:#2962ff;">▶ TradingView</button>
+          <button class="btn-sm" id="g-clear" onclick="clearOutput('g-code',['g-copy','g-save','g-tv','g-clear'])" style="display:none">Clear</button>
+        </div>
+      </div>
+      <div id="g-code" class="code-out"><div class="placeholder"><div class="ph-icon">📊</div><div class="ph-text">Your strategy will appear here.<br>Configure options and click Generate.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INDICATOR -->
+<div class="page" id="page-indicator">
+  <div class="split">
+    <div class="card input-panel">
+      <div class="card-head"><div class="card-dot" style="background:var(--a4);box-shadow:0 0 6px var(--a4)"></div><span class="card-title">Indicator Builder</span></div>
+      <div class="card-body">
+        <div class="info-box"><strong>Indicator Mode</strong> — generates standalone <code>indicator()</code> scripts, not strategies.</div>
+        <div><label>Indicator Type</label><div class="tags" id="i-typeTags">
+          <span class="tag" data-val="trend direction">Trend Direction</span><span class="tag" data-val="momentum oscillator">Momentum</span><span class="tag" data-val="volatility">Volatility</span><span class="tag" data-val="volume profile">Volume</span><span class="tag" data-val="smart money structure (FVG, BOS, Order Blocks)">SMC Structure</span><span class="tag" data-val="support and resistance zones">S&R Zones</span><span class="tag" data-val="fair value gaps drawn as boxes">FVG Scanner</span><span class="tag" data-val="order blocks drawn as rectangles">Order Block Finder</span><span class="tag" data-val="liquidity levels">Liquidity Map</span>
+        </div></div>
+        <div><label>Base Calculations</label><div class="tags" id="i-indTags">
+          <span class="tag" data-val="EMA">EMA</span><span class="tag" data-val="RSI">RSI</span><span class="tag" data-val="MACD">MACD</span><span class="tag" data-val="ATR">ATR</span><span class="tag" data-val="VWAP">VWAP</span><span class="tag" data-val="Bollinger Bands">BB</span><span class="tag" data-val="Stochastic">Stoch</span><span class="tag" data-val="ADX">ADX</span>
+        </div></div>
+        <div class="grid2">
+          <div><label>Display</label><select id="i-style"><option value="overlay on chart">Overlay on Chart</option><option value="separate pane below">Separate Pane</option><option value="both overlay and pane">Both</option></select></div>
+          <div><label>Include Alerts</label><select id="i-alerts"><option value="yes, include alertcondition() calls">Yes</option><option value="no alerts">No</option></select></div>
+        </div>
+        <div><label>Describe what to show on chart</label><textarea id="i-desc" rows="4" placeholder="e.g. Show FVG zones as colored boxes, highlight order blocks, mark BOS with arrows..."></textarea></div>
+        <button class="btn btn-primary" id="i-btn" onclick="runIndicator()">📈 Generate Indicator</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-dot" style="background:var(--a4);box-shadow:0 0 6px var(--a4)"></div><span class="card-title">Generated Indicator</span>
+        <div class="card-actions">
+          <button class="btn-sm" id="i-copy" onclick="copyCode('i-code','i-copy')" style="display:none">Copy</button>
+          <button class="btn-sm orange" id="i-save" onclick="openSave('i-code','indicator')" style="display:none">Save</button>
+          <button class="btn-sm" id="i-tv" onclick="openTVGuide('i-code')" style="display:none;border-color:#2962ff;color:#2962ff;">▶ TradingView</button>
+          <button class="btn-sm" id="i-clear" onclick="clearOutput('i-code',['i-copy','i-save','i-tv','i-clear'])" style="display:none">Clear</button>
+        </div>
+      </div>
+      <div id="i-code" class="code-out"><div class="placeholder"><div class="ph-icon">📈</div><div class="ph-text">Your indicator script will appear here.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ERROR FIXER -->
+<div class="page" id="page-fixer">
+  <div class="split">
+    <div class="card input-panel">
+      <div class="card-head"><div class="card-dot" style="background:var(--danger);box-shadow:0 0 6px var(--danger)"></div><span class="card-title">Broken Script</span></div>
+      <div class="card-body">
+        <div class="warn-box"><strong>Paste your broken script</strong> — any version. AI rewrites it as clean Pine Script v6.</div>
+        <textarea id="fix-input" rows="16" placeholder="Paste your broken Pine Script here..."></textarea>
+        <div><label>Describe the error (optional)</label><input type="text" id="fix-error-desc" placeholder='e.g. "Mismatched input on line 45"'></div>
+        <button class="btn btn-primary" id="fix-btn" onclick="runFixer()">🔧 Fix All Errors</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-dot" style="background:var(--a3);box-shadow:0 0 6px var(--a3)"></div><span class="card-title">Fixed Script</span>
+        <div class="card-actions">
+          <button class="btn-sm" id="fix-copy" onclick="copyCode('fix-code','fix-copy')" style="display:none">Copy</button>
+          <button class="btn-sm orange" id="fix-save" onclick="openSave('fix-code','fixed')" style="display:none">Save</button>
+          <button class="btn-sm" id="fix-tv" onclick="openTVGuide('fix-code')" style="display:none;border-color:#2962ff;color:#2962ff;">▶ TradingView</button>
+        </div>
+      </div>
+      <div id="fix-code" class="code-out"><div class="placeholder"><div class="ph-icon">🔧</div><div class="ph-text">Fixed script will appear here.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPLAINER -->
+<div class="page" id="page-explainer">
+  <div class="split">
+    <div class="card input-panel">
+      <div class="card-head"><div class="card-dot" style="background:var(--a5);box-shadow:0 0 6px var(--a5)"></div><span class="card-title">Script to Explain</span></div>
+      <div class="card-body">
+        <div class="info-box"><strong>Strategy Explainer</strong> — get a plain English breakdown of any Pine Script.</div>
+        <textarea id="exp-input" rows="20" placeholder="Paste any Pine Script strategy or indicator here..."></textarea>
+        <button class="btn btn-primary" id="exp-btn" onclick="runExplainer()">🧠 Explain This Script</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-dot" style="background:var(--a5);box-shadow:0 0 6px var(--a5)"></div><span class="card-title">Plain English Breakdown</span></div>
+      <div id="exp-out" class="ai-response"><div class="placeholder"><div class="ph-icon">🧠</div><div class="ph-text">Paste a script and click Explain.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ALERTS -->
+<div class="page" id="page-alerts">
+  <div class="split">
+    <div class="card input-panel">
+      <div class="card-head"><div class="card-dot" style="background:#ff9f43;box-shadow:0 0 6px #ff9f43"></div><span class="card-title">Script + Alert Config</span></div>
+      <div class="card-body">
+        <div class="info-box"><strong>Alert Generator</strong> — adds webhook-ready <code>alert()</code> JSON payloads to your strategy.</div>
+        <textarea id="al-input" rows="13" placeholder="Paste your Pine Script strategy here..."></textarea>
+        <div><label>Bot / Platform</label><select id="al-broker"><option value="generic webhook bot">Generic Webhook</option><option value="3Commas">3Commas</option><option value="WunderTrading">WunderTrading</option><option value="Alertatron">Alertatron</option><option value="custom Python bot">Python Bot</option></select></div>
+        <div><label>JSON Fields</label><div class="tags" id="al-fieldTags">
+          <span class="tag active" data-val="action">action</span><span class="tag active" data-val="symbol">symbol</span><span class="tag active" data-val="price">price</span><span class="tag" data-val="quantity">quantity</span><span class="tag" data-val="stop_loss">stop_loss</span><span class="tag" data-val="take_profit">take_profit</span><span class="tag" data-val="timeframe">timeframe</span><span class="tag" data-val="strategy_name">strategy_name</span>
+        </div></div>
+        <button class="btn btn-primary" id="al-btn" onclick="runAlerts()">🔔 Add Alert Code</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-dot" style="background:#ff9f43;box-shadow:0 0 6px #ff9f43"></div><span class="card-title">Script with Alerts</span>
+        <div class="card-actions">
+          <button class="btn-sm" id="al-copy" onclick="copyCode('al-code','al-copy')" style="display:none">Copy</button>
+          <button class="btn-sm orange" id="al-save" onclick="openSave('al-code','alerts')" style="display:none">Save</button>
+          <button class="btn-sm" id="al-tv" onclick="openTVGuide('al-code')" style="display:none;border-color:#2962ff;color:#2962ff;">▶ TradingView</button>
+        </div>
+      </div>
+      <div id="al-code" class="code-out"><div class="placeholder"><div class="ph-icon">🔔</div><div class="ph-text">Script with webhook alerts will appear here.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- HTF BUILDER -->
+<div class="page" id="page-htf">
+  <div class="split">
+    <div class="card input-panel">
+      <div class="card-head"><div class="card-dot" style="background:var(--a2);box-shadow:0 0 6px var(--a2)"></div><span class="card-title">HTF Confluence Builder</span></div>
+      <div class="card-body">
+        <div class="info-box"><strong>HTF Builder</strong> — adds higher timeframe bias filters using <code>request.security()</code>.</div>
+        <textarea id="htf-input" rows="11" placeholder="Paste your existing Pine Script strategy here..."></textarea>
+        <div><label>Higher Timeframe</label><div class="tags" id="htf-tfTags">
+          <span class="tag" data-val="15">15m</span><span class="tag" data-val="30">30m</span><span class="tag active" data-val="60">1H</span><span class="tag" data-val="240">4H</span><span class="tag" data-val="D">Daily</span><span class="tag" data-val="W">Weekly</span>
+        </div></div>
+        <div><label>Confluence Method</label><div class="tags" id="htf-methodTags">
+          <span class="tag active" data-val="EMA trend filter (price above/below EMA on HTF)">EMA Filter</span><span class="tag" data-val="RSI direction (HTF RSI above/below 50)">RSI Filter</span><span class="tag" data-val="market structure (HTF higher highs and lower lows)">Market Structure</span><span class="tag" data-val="MACD bias (HTF MACD above/below signal)">MACD Bias</span>
+        </div></div>
+        <div><label>Filter Mode</label><select id="htf-mode"><option value="only take longs when HTF is bullish, only shorts when HTF is bearish">Both Directions</option><option value="only take longs when HTF is bullish">Longs with HTF Bullish</option><option value="only take shorts when HTF is bearish">Shorts with HTF Bearish</option></select></div>
+        <button class="btn btn-primary" id="htf-btn" onclick="runHTF()">🕐 Add HTF Confluence</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-dot" style="background:var(--a2);box-shadow:0 0 6px var(--a2)"></div><span class="card-title">HTF-Enhanced Script</span>
+        <div class="card-actions">
+          <button class="btn-sm" id="htf-copy" onclick="copyCode('htf-code','htf-copy')" style="display:none">Copy</button>
+          <button class="btn-sm orange" id="htf-save" onclick="openSave('htf-code','htf')" style="display:none">Save</button>
+          <button class="btn-sm" id="htf-tv" onclick="openTVGuide('htf-code')" style="display:none;border-color:#2962ff;color:#2962ff;">▶ TradingView</button>
+        </div>
+      </div>
+      <div id="htf-code" class="code-out"><div class="placeholder"><div class="ph-icon">🕐</div><div class="ph-text">HTF-enhanced script will appear here.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BACKTEST -->
+<div class="page" id="page-backtest">
+  <div class="split">
+    <div class="card input-panel">
+      <div class="card-head"><div class="card-dot" style="background:var(--a3);box-shadow:0 0 6px var(--a3)"></div><span class="card-title">Backtest Results</span></div>
+      <div class="card-body">
+        <div class="info-box"><strong>Backtest Reader</strong> — enter your TradingView stats. AI gives you a professional verdict.</div>
+        <div class="grid2">
+          <div><label>Net Profit (%)</label><input type="number" id="bt-profit" placeholder="e.g. 142.5"></div>
+          <div><label>Win Rate (%)</label><input type="number" id="bt-winrate" placeholder="e.g. 54"></div>
+          <div><label>Profit Factor</label><input type="number" id="bt-pf" placeholder="e.g. 1.8" step="0.1"></div>
+          <div><label>Max Drawdown (%)</label><input type="number" id="bt-dd" placeholder="e.g. 18.3"></div>
+          <div><label>Total Trades</label><input type="number" id="bt-trades" placeholder="e.g. 230"></div>
+          <div><label>Avg Win / Avg Loss</label><input type="number" id="bt-rr" placeholder="e.g. 2.1" step="0.1"></div>
+          <div><label>Sharpe Ratio</label><input type="number" id="bt-sharpe" placeholder="e.g. 1.4" step="0.1"></div>
+          <div><label>Period</label><input type="text" id="bt-period" placeholder="e.g. 2 years"></div>
+        </div>
+        <div><label>Additional Notes</label><textarea id="bt-notes" rows="3" placeholder="e.g. EURUSD 1H, forward tested 1 month..."></textarea></div>
+        <button class="btn btn-primary" id="bt-btn" onclick="runBacktest()">📊 Analyse Results</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-dot" style="background:var(--a3);box-shadow:0 0 6px var(--a3)"></div><span class="card-title">Analysis & Verdict</span></div>
+      <div id="bt-out" class="ai-response"><div class="placeholder"><div class="ph-icon">📊</div><div class="ph-text">Fill in your backtest numbers and click Analyse.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RISK CALC -->
+<div class="page" id="page-risk">
+  <div style="max-width:660px;margin:0 auto;">
+    <div class="card">
+      <div class="card-head"><div class="card-dot" style="background:var(--a5);box-shadow:0 0 6px var(--a5)"></div><span class="card-title">Position Size Calculator</span></div>
+      <div class="card-body">
+        <div class="grid2">
+          <div><label>Account Balance ($)</label><input type="number" id="rc-balance" placeholder="10000" oninput="calcRisk()"></div>
+          <div><label>Risk Per Trade (%)</label><input type="number" id="rc-risk" placeholder="1" step="0.1" oninput="calcRisk()"></div>
+          <div><label>Entry Price</label><input type="number" id="rc-entry" placeholder="1.2050" step="0.00001" oninput="calcRisk()"></div>
+          <div><label>Stop Loss Price</label><input type="number" id="rc-sl" placeholder="1.2000" step="0.00001" oninput="calcRisk()"></div>
+          <div><label>Take Profit Price</label><input type="number" id="rc-tp" placeholder="1.2150" step="0.00001" oninput="calcRisk()"></div>
+          <div><label>Asset Type</label><select id="rc-type" onchange="calcRisk()"><option value="forex">Forex (Lots)</option><option value="crypto">Crypto (Units)</option><option value="stocks">Stocks (Shares)</option><option value="indices">Indices (Contracts)</option></select></div>
+        </div>
+        <div class="divider"></div>
+        <div class="calc-result">
+          <div class="calc-row"><span class="calc-label">Risk Amount ($)</span><span class="calc-value" id="rc-riskamt">—</span></div>
+          <div class="calc-row"><span class="calc-label">Position Size</span><span class="calc-value green" id="rc-possize">—</span></div>
+          <div class="calc-row"><span class="calc-label">Stop Loss Distance</span><span class="calc-value orange" id="rc-sldist">—</span></div>
+          <div class="calc-row"><span class="calc-label">Potential Profit ($)</span><span class="calc-value green" id="rc-profit">—</span></div>
+          <div class="calc-row"><span class="calc-label">Risk:Reward Ratio</span><span class="calc-value" id="rc-rr">—</span></div>
+          <div class="calc-row"><span class="calc-label">Assessment</span><span class="calc-value" id="rc-assess">—</span></div>
+        </div>
+        <div class="info-box" id="rc-advice" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LIBRARY -->
+<div class="page" id="page-library">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <div><div style="font-size:17px;font-weight:600;">Script Library</div><div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-top:2px;">Click any card to open it</div></div>
+    <button class="btn-sm" onclick="clearLibrary()" style="color:var(--danger);border-color:rgba(255,61,90,0.3);">Clear All</button>
+  </div>
+  <div class="lib-grid" id="lib-grid"><div class="lib-empty">No saved scripts yet.<br>Generate a script and click <strong style="color:var(--a2)">Save</strong> to add it here.</div></div>
+</div>
+
+<!-- SAVE MODAL -->
+<div class="overlay" id="save-overlay">
+  <div class="modal modal-sm">
+    <div class="modal-head"><span class="modal-title">💾 Save to Library</span><button class="modal-close" onclick="closeSave()">×</button></div>
+    <div><label>Script Name</label><input type="text" id="save-name" placeholder="e.g. SMC Breakout Strategy"></div>
+    <div style="margin-top:10px"><label>Tags (comma separated)</label><input type="text" id="save-tags" placeholder="e.g. SMC, Forex, 1H"></div>
+    <input type="hidden" id="save-source-id"><input type="hidden" id="save-type">
+    <div class="save-actions">
+      <button class="btn btn-primary" style="flex:1" onclick="confirmSave()">Save</button>
+      <button class="btn-sm" style="padding:10px 16px;" onclick="closeSave()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="overlay" id="view-modal">
+  <div class="modal modal-lg">
+    <div class="modal-head"><span class="modal-title" id="view-modal-title">Script</span><button class="modal-close" onclick="closeViewModal()">×</button></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <button class="btn-sm" onclick="copyFromModal()">Copy</button>
+      <button class="btn-sm" style="border-color:#2962ff;color:#2962ff;" onclick="tvFromModal()">▶ TradingView</button>
+      <button class="btn-sm orange" onclick="loadToFixer()">Open in Fixer</button>
+      <button class="btn-sm" onclick="loadToExplainer()">Explain</button>
+      <button class="btn-sm" onclick="loadToAlerts()">Add Alerts</button>
+      <button class="btn-sm" onclick="loadToHTF()">Add HTF</button>
+    </div>
+    <div id="view-modal-code" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:var(--font-mono);font-size:12px;line-height:1.7;white-space:pre-wrap;max-height:55vh;overflow-y:auto;color:var(--text);"></div>
+  </div>
+</div>
+
+<!-- TRADINGVIEW GUIDE MODAL -->
+<div class="overlay" id="tv-modal">
+  <div class="modal modal-sm">
+    <div class="modal-head"><span class="modal-title" style="color:#2962ff;">▶ Send to TradingView</span><button class="modal-close" onclick="document.getElementById('tv-modal').classList.remove('open')">×</button></div>
+    <div id="tv-copy-status" style="background:rgba(41,98,255,0.08);border:1px solid rgba(41,98,255,0.2);border-radius:8px;padding:12px 14px;font-size:13px;color:#6699ff;margin-bottom:16px;text-align:center;font-family:var(--font-mono);">✅ Script copied to clipboard!</div>
+    <div class="tv-steps">
+      <div class="tv-step"><div class="tv-num">1</div><div class="tv-step-text">Open <strong>TradingView</strong> and go to your chart</div></div>
+      <div class="tv-step"><div class="tv-num">2</div><div class="tv-step-text">Click the <strong>Pine Script Editor</strong> tab at the bottom of the chart</div></div>
+      <div class="tv-step"><div class="tv-num">3</div><div class="tv-step-text"><strong>Select all</strong> existing code in the editor (Ctrl+A or Cmd+A)</div></div>
+      <div class="tv-step"><div class="tv-num">4</div><div class="tv-step-text"><strong>Paste</strong> your script (Ctrl+V or Cmd+V) — it is already in your clipboard</div></div>
+      <div class="tv-step"><div class="tv-num">5</div><div class="tv-step-text">Click the <strong>Add to chart</strong> button (or press Ctrl+Enter)</div></div>
+      <div class="tv-step"><div class="tv-num">6</div><div class="tv-step-text">If you see <strong>0 errors</strong> in the bottom bar — you are good to go! 🎉</div></div>
+    </div>
+    <button class="btn btn-tv" onclick="document.getElementById('tv-modal').classList.remove('open')">Got it, let's go!</button>
+  </div>
+</div>
+
+<script>
+const PINE_RULES = `You are a senior Pine Script v6 compiler engineer. Every script you write compiles in TradingView with ZERO errors and ZERO warnings. You have seen every possible Pine Script error and know exactly how to avoid all of them.
+
+════ PINE SCRIPT V6 — STRICT RULES ════
+
+RULE 1 — VERSION & DECLARATION:
+- Line 1 must be exactly: //@version=6
+- Line 2 must be strategy() for strategies, indicator() for indicators — NEVER mix them
+- strategy() uses overlay=true OR overlay=false — never omit it
+
+RULE 2 — VARIABLE ASSIGNMENT:
+- First declaration: var float x = na  OR  float x = value
+- Reassignment inside if blocks or after first declaration: x := newValue
+- NEVER use = to reassign an existing variable
+- NEVER split "x := value" across two lines
+
+RULE 3 — TERNARY OPERATORS:
+- Simple: a > b ? x : y
+- Any condition with 'not', 'and', 'or', 'na' MUST wrap in parens:
+  (not na(x)) ? a : b
+  (not na(x) and y > 0) ? a : b
+- NEVER: not na(x) and y > 0 ? a : b  — missing parens causes mismatched input error
+
+RULE 4 — PLOTSHAPE EXACT SIGNATURE:
+plotshape(series, title, shape, location, color, offset, text, textcolor, editable, size, show_last, xloc)
+- ALL arguments must be in this EXACT positional order OR use named params
+- CORRECT: plotshape(longCond, "Long", shape.triangleup, location.belowbar, color.green, size=size.small)
+- WRONG: plotshape(longCond, "Long", shape.triangleup, location.belowbar, color.green, size.small)  ← size must be named
+- ALWAYS use size=size.small not just size.small as 6th positional arg
+
+RULE 5 — MACD VARIABLE NAMES:
+- ta.macd() returns [macdLine, signalLine, histLine]
+- NEVER name an input variable "macdSignal" — it conflicts with the destructured signalLine
+- Use "macdSignalLen" or "macdSigLen" for the input, never "macdSignal"
+
+RULE 6 — OVERLAY CONFLICTS:
+- When strategy() has overlay=true, NEVER plot MACD, RSI, Stochastic, or histogram values directly
+- These indicators must go in a separate pane using indicator() or be omitted from plots
+- Only plot price-based values (EMAs, S/R levels, shapes) when overlay=true
+
+RULE 7 — STRATEGY.EXIT TRAIL_OFFSET:
+- trail_offset value must be a plain number or wrapped expression
+- CORRECT: strategy.exit("X", "Y", stop=sl, limit=tp, trail_offset=(atrValue * mult))
+- trail_offset is in ticks/points — always wrap multiplied expressions in parens
+
+RULE 8 — MULTI-LINE BOOLEAN CONDITIONS:
+- End each line with 'and' or 'or', indent continuation 4 spaces:
+  longCond = emaBullish and
+      macdBullish and
+      (not na(fvgLevel))
+- NEVER break a line in the middle of a function call or comparison
+
+RULE 9 — TA FUNCTIONS (always use ta. prefix):
+- ta.ema(), ta.sma(), ta.rsi(), ta.macd(), ta.atr(), ta.highest(), ta.lowest()
+- ta.crossover(), ta.crossunder(), ta.stoch(), ta.bbands(), ta.vwap()
+- NEVER: ema(), crossover(), rsi() without ta. prefix
+
+RULE 10 — REQUEST.SECURITY:
+- Always: request.security(syminfo.tickerid, "TF", expression)
+- NEVER bare security() call
+
+RULE 11 — MATH FUNCTIONS:
+- Always: math.abs(), math.min(), math.max(), math.round(), math.floor()
+- NEVER: abs(), min(), max() without math. prefix
+
+RULE 12 — INPUTS:
+- input.int(), input.float(), input.bool(), input.string(), input.source()
+- NEVER generic input() call
+
+RULE 13 — IF BLOCKS:
+- Body indented exactly 4 spaces
+- NEVER empty if blocks
+- Bar index arithmetic always in parens: (bar_index - startBar) > 50
+
+RULE 14 — STRATEGY.EXIT:
+- Exit ID must be different from entry ID
+- "from_entry" must exactly match the entry ID string
+- Always include both stop= and limit=
+- CORRECT: strategy.exit("Long Exit", "Long", stop=sl, limit=tp)
+
+RULE 15 — FORBIDDEN SYNTAX:
+- NO study() — use strategy() or indicator()
+- NO crossover()/crossunder() without ta. prefix
+- NO security() without request. prefix
+- NO = for reassignment of existing var variables
+- NO hline() or plot() of oscillator values when overlay=true
+- NO duplicate variable declarations
+
+OUTPUT FORMAT:
+- Return ONLY raw Pine Script code
+- NO markdown fences, NO backticks, NO explanation text
+- Start with //@version=6 — nothing before it
+- Complete runnable script with entries, exits, and appropriate plots only`;
+
+let library = JSON.parse(localStorage.getItem('algoforge-lib') || '[]');
+let currentViewCode = '';
+let currentTheme = localStorage.getItem('pf-theme') || 'dark';
+
+// ── THEME ──
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : '');
+  document.getElementById('themeBtn').textContent = t === 'light' ? '🌙' : '☀️';
+  localStorage.setItem('pf-theme', t);
+  currentTheme = t;
+}
+function toggleTheme() {
+  applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+}
+
+// ── MOBILE NAV ──
+function toggleMobileNav() {
+  const menu = document.getElementById('navMenu');
+  const btn = document.getElementById('navToggle');
+  menu.classList.toggle('mobile-open');
+  btn.classList.toggle('open');
+}
+function closeMobileNav() {
+  document.getElementById('navMenu').classList.remove('mobile-open');
+  document.getElementById('navToggle').classList.remove('open');
+}
+
+// ── NAV ──
+function switchTab(name) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+  const activeTab = document.querySelector('.nav-tab.active');
+  if (activeTab) document.getElementById('navActiveLabel').textContent = activeTab.dataset.label || name;
+  else document.getElementById('navActiveLabel').textContent = '🛠 Select a Tool';
+  if (name === 'library') renderLibrary();
+  closeMobileNav();
+}
+
+// ── TAGS ──
+document.querySelectorAll('.tags').forEach(g => {
+  g.querySelectorAll('.tag').forEach(t => t.addEventListener('click', () => t.classList.toggle('active')));
+});
+function getSel(id) { return [...document.querySelectorAll('#'+id+' .tag.active')].map(t => t.dataset.val); }
+
+// ── AI CALL ──
+async function callAI(prompt, maxTok) {
+  maxTok = maxTok || 3000;
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:maxTok, system:PINE_RULES, messages:[{role:"user",content:prompt}] })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content.map(b => b.text||'').join('').trim();
+}
+function stripFences(c) { return c.replace(/^```[a-z]*\n?/im,'').replace(/\n?```$/im,'').trim(); }
+
+// ── ANIMATED LOADER ──
+const STEPS = {
+  code: ['🔍 Analysing request...','✍️ Writing Pine Script v6...','✅ Validating syntax...'],
+  fix:  ['🔍 Reading errors...','🔧 Applying fixes...','✅ Validating output...'],
+  ai:   ['🔍 Reading script...','🧠 Analysing...','✅ Generating response...']
+};
+function setLoad(id, type) {
+  type = type || 'code';
+  const steps = STEPS[type];
+  document.getElementById(id).innerHTML = `
+    <div class="loader-wrap">
+      <div class="loader-ring">
+        <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--border)" stroke-width="3"/><circle cx="26" cy="26" r="22" fill="none" stroke="var(--a1)" stroke-width="3" stroke-dasharray="138" stroke-dashoffset="100" stroke-linecap="round"/></svg>
+      </div>
+      <div class="loader-steps">
+        ${steps.map((s,i) => `<div class="loader-step ${i===0?'active':''}" id="${id}-step-${i}"><div class="step-dot"></div><span>${s}</span></div>`).join('')}
+      </div>
+    </div>`;
+  let cur = 0;
+  const interval = setInterval(() => {
+    if (cur < steps.length - 1) {
+      document.getElementById(`${id}-step-${cur}`)?.classList.replace('active','done');
+      cur++;
+      document.getElementById(`${id}-step-${cur}`)?.classList.add('active');
+    } else {
+      clearInterval(interval);
+    }
+  }, 1200);
+  return interval;
+}
+
+// ── SYNTAX HIGHLIGHT ──
+function hl(code) {
+  const kws=['var','varip','if','else','for','while','switch','case','break','continue','return','and','or','not','true','false','na','import','export','method','type','enum','series','simple','const'];
+  const types=['int','float','bool','string','color','line','label','box','table','array','matrix','map'];
+  let r = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  r = r.replace(/(\/\/[^\n]*)/g,'<span class="comment">$1</span>');
+  r = r.replace(/("(?:[^"\\]|\\.)*")/g,'<span class="str">$1</span>');
+  r = r.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
+  kws.forEach(k => { r = r.replace(new RegExp('\\b('+k+')\\b','g'),'<span class="kw">$1</span>'); });
+  types.forEach(t => { r = r.replace(new RegExp('\\b('+t+')\\b','g'),'<span class="type">$1</span>'); });
+  r = r.replace(/\b([a-zA-Z_]\w*)(\s*\()/g,'<span class="fn">$1</span>$2');
+  return r;
+}
+
+// ── OUTPUT HELPERS ──
+function setCode(id, code, btns) {
+  const el = document.getElementById(id);
+  el.innerHTML = hl(code); el._raw = code;
+  btns.forEach(b => { const btn = document.getElementById(b); if(btn) btn.style.display='inline-flex'; });
+}
+function setAI(id, html) { document.getElementById(id).innerHTML = '<div style="padding:4px">'+html+'</div>'; }
+function setErr(id, msg) { document.getElementById(id).innerHTML = '<div class="err-box">'+msg+'</div>'; }
+function clearOutput(id, btns) {
+  const el = document.getElementById(id);
+  el.innerHTML = '<div class="placeholder"><div class="ph-icon">🗑️</div><div class="ph-text">Cleared.</div></div>'; el._raw = null;
+  btns.forEach(b => { const btn = document.getElementById(b); if(btn) btn.style.display='none'; });
+}
+function aiToHtml(text) {
+  return text.split('\n').map(line => {
+    const t = line.trim(); if(!t) return '';
+    if (/^[A-Z][A-Z\s\/\(\)&:]{4,}$/.test(t) && t.length < 60) return '<h3>'+t+'</h3>';
+    if (t.startsWith('•')||t.startsWith('-')||t.startsWith('*')) return '<li>'+t.replace(/^[•\-\*]\s*/,'')+'</li>';
+    return '<p>'+line+'</p>';
+  }).join('');
+}
+
+// ── COPY ──
+function copyCode(srcId, btnId) {
+  const code = document.getElementById(srcId)._raw; if(!code) return;
+  const btn = document.getElementById(btnId);
+  const ok = () => { btn.textContent='Copied ✓'; btn.classList.add('success'); setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('success');},2000); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(ok).catch(()=>fbCopy(code,btn)); }
+  else fbCopy(code,btn);
+}
+function fbCopy(code, btn) {
+  const ta = document.createElement('textarea'); ta.value=code; ta.style.cssText='position:fixed;opacity:0;';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); if(btn&&btn.textContent){btn.textContent='Copied ✓';btn.classList.add('success');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('success');},2000);} }
+  catch { showManual(code); }
+  document.body.removeChild(ta);
+}
+function showManual(code) {
+  const m=document.createElement('div');
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;';
+  m.innerHTML='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:12px;padding:22px;max-width:700px;width:100%;"><div style="display:flex;justify-content:space-between;margin-bottom:12px;"><span style="color:var(--a1);font-weight:600;font-size:13px;">Ctrl+A to select all, then Ctrl+C to copy</span><button onclick="this.closest(div).remove()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">×</button></div><textarea id="manTA" style="width:100%;height:260px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-mono);font-size:11px;padding:12px;resize:none;outline:none;"></textarea></div>';
+  document.body.appendChild(m);
+  document.getElementById('manTA').value=code;
+  document.getElementById('manTA').select();
+}
+
+// ── TRADINGVIEW GUIDE ──
+function openTVGuide(srcId) {
+  const code = document.getElementById(srcId)._raw; if(!code) return;
+  const modal = document.getElementById('tv-modal');
+  const statusEl = document.getElementById('tv-copy-status');
+  // Try to copy
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(() => {
+      statusEl.textContent = '✅ Script copied to clipboard! Now follow the steps below:';
+      statusEl.style.color = '#7fff6b';
+    }).catch(() => {
+      fbCopy(code, null);
+      statusEl.textContent = '📋 Use the Copy button first, then follow steps below:';
+    });
+  } else {
+    fbCopy(code, null);
+  }
+  modal.classList.add('open');
+}
+function tvFromModal() {
+  const code = document.getElementById('view-modal-code')._raw; if(!code) return;
+  closeViewModal();
+  // create a temp element
+  const tmp = document.createElement('div');
+  tmp._raw = code;
+  tmp.id = '__tv_tmp';
+  document.body.appendChild(tmp);
+  openTVGuide('__tv_tmp');
+  document.body.removeChild(tmp);
+}
+
+// ── GENERATORS ──
+async function runGenerator() {
+  const btn = document.getElementById('g-btn');
+  const st=getMSValues('ms-strat'),ind=getMSValues('ms-ind'),risk=getSel('g-riskTags');
+  const asset=document.getElementById('g-asset').value,tf=document.getElementById('g-tf').value;
+  const desc=document.getElementById('g-desc').value.trim();
+  if(!st.length&&!ind.length&&!desc){setErr('g-code','Select at least one option or describe your strategy.');return;}
+  btn.disabled=true; setLoad('g-code','code');
+  try {
+    const raw = await callAI('Generate a complete Pine Script v6 STRATEGY. Use strategy() NOT indicator().\nAsset: '+asset+' | TF: '+tf+'\nStrategy: '+(st.join(', ')||'trend following')+'\nIndicators: '+(ind.join(', ')||'EMA, RSI')+'\nRisk: '+(risk.join(', ')||'ATR SL, 2:1 RR')+'\n'+(desc?'Description: '+desc:'')+'\nReturn ONLY raw Pine Script. No markdown, no backticks. Start with //@version=6');
+    setCode('g-code',stripFences(raw),['g-copy','g-save','g-tv','g-clear']);
+  } catch(e){setErr('g-code',e.message);}
+  btn.disabled=false;
+}
+
+async function runIndicator() {
+  const btn=document.getElementById('i-btn');
+  const types=getSel('i-typeTags'),inds=getSel('i-indTags');
+  const style=document.getElementById('i-style').value,alerts=document.getElementById('i-alerts').value;
+  const desc=document.getElementById('i-desc').value.trim();
+  if(!types.length&&!inds.length&&!desc){setErr('i-code','Select indicator type or describe what you want.');return;}
+  btn.disabled=true; setLoad('i-code','code');
+  try {
+    const raw = await callAI('Generate a complete Pine Script v6 INDICATOR. Use indicator() NOT strategy().\nType: '+(types.join(', ')||'trend')+'\nBase: '+(inds.join(', ')||'EMA')+'\nDisplay: '+style+'\nAlerts: '+alerts+'\n'+(desc?'Description: '+desc:'')+'\nMUST use indicator() on line 2. Return ONLY raw Pine Script. No markdown. Start with //@version=6');
+    setCode('i-code',stripFences(raw),['i-copy','i-save','i-tv','i-clear']);
+  } catch(e){setErr('i-code',e.message);}
+  btn.disabled=false;
+}
+
+async function runFixer() {
+  const btn=document.getElementById('fix-btn');
+  const input=document.getElementById('fix-input').value.trim();
+  const errDesc=document.getElementById('fix-error-desc').value.trim();
+  if(!input){setErr('fix-code','Paste your broken script first.');return;}
+  btn.disabled=true; setLoad('fix-code','fix');
+  try {
+    const raw = await callAI('Fix ALL errors in this Pine Script. Rewrite as clean Pine Script v6.\n'+(errDesc?'Known error: '+errDesc+'\n':'')+'\nBroken script:\n'+input+'\n\nKeep same strategy logic. Fix all syntax, deprecated functions, wrong operators, wrong prefixes. Return ONLY fixed raw Pine Script. No markdown. Start with //@version=6');
+    setCode('fix-code',stripFences(raw),['fix-copy','fix-save','fix-tv']);
+  } catch(e){setErr('fix-code',e.message);}
+  btn.disabled=false;
+}
+
+async function runExplainer() {
+  const btn=document.getElementById('exp-btn');
+  const input=document.getElementById('exp-input').value.trim();
+  if(!input){setErr('exp-out','Paste a script to explain.');return;}
+  btn.disabled=true; setLoad('exp-out','ai');
+  try {
+    const text = await callAI('Explain this Pine Script in plain English for a trader.\n\n'+input+'\n\nSections: WHAT THIS STRATEGY DOES / HOW IT ENTERS TRADES / HOW IT EXITS TRADES / INDICATORS USED / RISK MANAGEMENT / POTENTIAL WEAKNESSES / VERDICT\n\nBe concise. Trader language. No code.', 1500);
+    setAI('exp-out',aiToHtml(text));
+  } catch(e){setErr('exp-out',e.message);}
+  btn.disabled=false;
+}
+
+async function runAlerts() {
+  const btn=document.getElementById('al-btn');
+  const input=document.getElementById('al-input').value.trim();
+  const broker=document.getElementById('al-broker').value;
+  const fields=getSel('al-fieldTags');
+  if(!input){setErr('al-code','Paste your strategy first.');return;}
+  btn.disabled=true; setLoad('al-code','code');
+  try {
+    const raw = await callAI('Add webhook-ready alert() calls to this Pine Script v6 strategy.\nTarget: '+broker+'\nJSON fields: '+fields.join(', ')+'\n\nOriginal:\n'+input+'\n\nKeep original code. Add alert() after each strategy.entry/exit with JSON payload. Use {{ticker}},{{close}},{{time}} placeholders. Add alertcondition() at bottom. Return ONLY complete script. No markdown. Start with //@version=6');
+    setCode('al-code',stripFences(raw),['al-copy','al-save','al-tv']);
+  } catch(e){setErr('al-code',e.message);}
+  btn.disabled=false;
+}
+
+async function runHTF() {
+  const btn=document.getElementById('htf-btn');
+  const input=document.getElementById('htf-input').value.trim();
+  const tfs=getSel('htf-tfTags'),methods=getSel('htf-methodTags');
+  const mode=document.getElementById('htf-mode').value;
+  if(!input){setErr('htf-code','Paste your strategy first.');return;}
+  btn.disabled=true; setLoad('htf-code','code');
+  try {
+    const raw = await callAI('Add higher timeframe confluence filters to this Pine Script v6 strategy.\nHTF: '+(tfs.join(', ')||'60')+'\nMethod: '+(methods.join(', ')||'EMA filter')+'\nMode: '+mode+'\n\nOriginal:\n'+input+'\n\nUse request.security(syminfo.tickerid,"TF",expression). Add HTF vars after inputs. Modify entry conditions with HTF filter. Return ONLY complete script. No markdown. Start with //@version=6');
+    setCode('htf-code',stripFences(raw),['htf-copy','htf-save','htf-tv']);
+  } catch(e){setErr('htf-code',e.message);}
+  btn.disabled=false;
+}
+
+async function runBacktest() {
+  const btn=document.getElementById('bt-btn');
+  const profit=document.getElementById('bt-profit').value,wr=document.getElementById('bt-winrate').value;
+  const pf=document.getElementById('bt-pf').value,dd=document.getElementById('bt-dd').value;
+  const trades=document.getElementById('bt-trades').value,rr=document.getElementById('bt-rr').value;
+  const sharpe=document.getElementById('bt-sharpe').value,period=document.getElementById('bt-period').value;
+  const notes=document.getElementById('bt-notes').value;
+  if(!profit&&!wr&&!pf){setErr('bt-out','Fill in at least Net Profit, Win Rate or Profit Factor.');return;}
+  btn.disabled=true; setLoad('bt-out','ai');
+  try {
+    const text = await callAI('Analyse these backtest results like a senior prop trader.\n\nNet Profit: '+(profit||'N/A')+'%\nWin Rate: '+(wr||'N/A')+'%\nProfit Factor: '+(pf||'N/A')+'\nMax Drawdown: '+(dd||'N/A')+'%\nTotal Trades: '+(trades||'N/A')+'\nAvg Win/Loss: '+(rr||'N/A')+'\nSharpe: '+(sharpe||'N/A')+'\nPeriod: '+(period||'N/A')+'\nNotes: '+(notes||'None')+'\n\nSections: OVERALL VERDICT / SCORE OUT OF 10 / STRENGTHS / WEAKNESSES AND RED FLAGS / WHAT TO IMPROVE / MINIMUM REQUIREMENTS BEFORE GOING LIVE', 1200);
+    setAI('bt-out',aiToHtml(text));
+  } catch(e){setErr('bt-out',e.message);}
+  btn.disabled=false;
+}
+
+// ── RISK CALC ──
+function calcRisk() {
+  const bal=parseFloat(document.getElementById('rc-balance').value);
+  const riskPct=parseFloat(document.getElementById('rc-risk').value);
+  const entry=parseFloat(document.getElementById('rc-entry').value);
+  const sl=parseFloat(document.getElementById('rc-sl').value);
+  const tp=parseFloat(document.getElementById('rc-tp').value);
+  const type=document.getElementById('rc-type').value;
+  if(!bal||!riskPct||!entry||!sl) return;
+  const riskAmt=bal*(riskPct/100), slDist=Math.abs(entry-sl), slPct=(slDist/entry)*100;
+  let posSize;
+  if(type==='forex') posSize=(riskAmt/slDist/10).toFixed(2)+' lots';
+  else if(type==='crypto') posSize=(riskAmt/slDist).toFixed(4)+' units';
+  else if(type==='stocks') posSize=Math.floor(riskAmt/slDist)+' shares';
+  else posSize=(riskAmt/slDist).toFixed(2)+' contracts';
+  document.getElementById('rc-riskamt').textContent='$'+riskAmt.toFixed(2);
+  document.getElementById('rc-possize').textContent=posSize;
+  document.getElementById('rc-sldist').textContent=slDist.toFixed(5)+' ('+slPct.toFixed(2)+'%)';
+  if(tp) {
+    const tpDist=Math.abs(tp-entry),rrRatio=(tpDist/slDist).toFixed(2),pot=riskAmt*rrRatio;
+    document.getElementById('rc-profit').textContent='$'+pot.toFixed(2);
+    document.getElementById('rc-rr').textContent='1:'+rrRatio;
+    const assess=document.getElementById('rc-assess'),advice=document.getElementById('rc-advice');
+    advice.style.display='block';
+    if(rrRatio>=2){assess.textContent='✅ Good R:R';assess.className='calc-value green';advice.innerHTML='<strong>✅ Solid setup.</strong> At '+rrRatio+':1 you need just '+Math.ceil(100/(parseFloat(rrRatio)+1))+'% win rate to break even.';}
+    else if(rrRatio>=1){assess.textContent='⚠ Marginal';assess.className='calc-value orange';advice.innerHTML='<strong style="color:var(--a2)">⚠ Marginal.</strong> Aim for 2:1 minimum.';}
+    else{assess.textContent='❌ Poor R:R';assess.className='calc-value red';advice.innerHTML='<strong style="color:var(--danger)">❌ Poor R:R.</strong> Move TP further or tighten SL.';}
+  }
+}
+
+// ── LIBRARY ──
+function openSave(srcId,type) {
+  const code=document.getElementById(srcId)._raw; if(!code) return;
+  document.getElementById('save-source-id').value=srcId;
+  document.getElementById('save-type').value=type;
+  document.getElementById('save-name').value='';
+  document.getElementById('save-tags').value='';
+  document.getElementById('save-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('save-name').focus(),100);
+}
+function closeSave(){document.getElementById('save-overlay').classList.remove('open');}
+function confirmSave() {
+  const srcId=document.getElementById('save-source-id').value;
+  const code=document.getElementById(srcId)._raw;
+  const name=document.getElementById('save-name').value.trim()||'Untitled';
+  const tags=document.getElementById('save-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const type=document.getElementById('save-type').value;
+  library.unshift({id:Date.now(),name,tags,type,code,date:new Date().toLocaleDateString()});
+  localStorage.setItem('algoforge-lib',JSON.stringify(library));
+  updateCount(); closeSave(); showToast('✅ Saved to Library');
+}
+function renderLibrary() {
+  const grid=document.getElementById('lib-grid');
+  if(!library.length){grid.innerHTML='<div class="lib-empty">No saved scripts yet.<br>Generate a script and click <strong style="color:var(--a2)">Save</strong> to add it here.</div>';return;}
+  grid.innerHTML=library.map((s,i)=>`<div class="lib-card" onclick="viewScript(${i})">
+    <div class="lib-actions"><button class="btn-sm" onclick="event.stopPropagation();deleteScript(${i})" style="color:var(--danger);border-color:rgba(255,61,90,0.3);font-size:10px;">Delete</button></div>
+    <div class="lib-card-name">${s.name}</div>
+    <div class="lib-card-meta">${s.type.toUpperCase()} · ${s.date} · ${s.code.split('\n').length} lines</div>
+    <div class="lib-card-tags">${s.tags.map(t=>'<span class="lib-tag">'+t+'</span>').join('')}<span class="lib-tag" style="background:rgba(191,95,255,0.08);color:var(--a4);border-color:rgba(191,95,255,0.15);">${s.type}</span></div>
+  </div>`).join('');
+}
+function viewScript(i) {
+  const s=library[i]; currentViewCode=s.code;
+  document.getElementById('view-modal-title').textContent=s.name;
+  const el=document.getElementById('view-modal-code'); el.innerHTML=hl(s.code); el._raw=s.code;
+  document.getElementById('view-modal').classList.add('open');
+}
+function closeViewModal(){document.getElementById('view-modal').classList.remove('open');}
+function copyFromModal(){
+  const code=document.getElementById('view-modal-code')._raw; if(!code) return;
+  if(navigator.clipboard) navigator.clipboard.writeText(code).then(()=>showToast('✅ Copied!')).catch(()=>fbCopy(code,null));
+  else fbCopy(code,null);
+}
+function loadToFixer(){document.getElementById('fix-input').value=currentViewCode;closeViewModal();switchTab('fixer');}
+function loadToExplainer(){document.getElementById('exp-input').value=currentViewCode;closeViewModal();switchTab('explainer');}
+function loadToAlerts(){document.getElementById('al-input').value=currentViewCode;closeViewModal();switchTab('alerts');}
+function loadToHTF(){document.getElementById('htf-input').value=currentViewCode;closeViewModal();switchTab('htf');}
+function deleteScript(i){library.splice(i,1);localStorage.setItem('algoforge-lib',JSON.stringify(library));updateCount();renderLibrary();}
+function clearLibrary(){if(!confirm('Clear all saved scripts?'))return;library=[];localStorage.setItem('algoforge-lib',JSON.stringify(library));updateCount();renderLibrary();}
+function updateCount(){document.getElementById('libCountBadge').textContent=library.length;}
+function showToast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+
+
+// ── MULTI-SELECT DROPDOWN ──
+function toggleMS(id) {
+  const wrap = document.getElementById(id);
+  const isOpen = wrap.classList.contains('open');
+  // Close all others
+  document.querySelectorAll('.ms-wrap.open').forEach(w => w.classList.remove('open'));
+  if (!isOpen) {
+    wrap.classList.add('open');
+    wrap.querySelector('.ms-search')?.focus();
+  }
+}
+
+// Close on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.ms-wrap')) {
+    document.querySelectorAll('.ms-wrap.open').forEach(w => w.classList.remove('open'));
+  }
+});
+
+function toggleMSOption(el, wrapId) {
+  el.classList.toggle('selected');
+  el.querySelector('.ms-check').textContent = el.classList.contains('selected') ? '✓' : '';
+  updateMSTrigger(wrapId);
+}
+
+function updateMSTrigger(wrapId) {
+  const wrap = document.getElementById(wrapId);
+  const selected = [...wrap.querySelectorAll('.ms-option.selected')];
+  const trigger = wrap.querySelector('.ms-trigger');
+  const ph = wrap.querySelector('.ms-placeholder');
+  trigger.innerHTML = '';
+  const arrow = document.createElement('span');
+  arrow.className = 'ms-arrow';
+  arrow.textContent = '▼';
+  if (selected.length === 0) {
+    const placeholder = document.createElement('span');
+    placeholder.className = 'ms-placeholder';
+    placeholder.textContent = wrapId === 'ms-strat' ? 'Select strategy types...' : 'Select indicators...';
+    trigger.appendChild(placeholder);
+  } else {
+    selected.forEach(opt => {
+      const chip = document.createElement('span');
+      chip.className = 'ms-chip';
+      chip.innerHTML = opt.textContent.replace('✓','').trim().split(' ')[0] +
+        '<span class="ms-chip-x" onclick="event.stopPropagation();removeChip(this,\'' + wrapId + '\',\'' + opt.dataset.val + '\')">×</span>';
+      trigger.appendChild(chip);
+    });
+  }
+  trigger.appendChild(arrow);
+}
+
+function removeChip(xEl, wrapId, val) {
+  const wrap = document.getElementById(wrapId);
+  const opt = wrap.querySelector('.ms-option[data-val="' + val + '"]');
+  if (opt) { opt.classList.remove('selected'); opt.querySelector('.ms-check').textContent = ''; }
+  updateMSTrigger(wrapId);
+}
+
+function selectAllMS(wrapId) {
+  const wrap = document.getElementById(wrapId);
+  const allSelected = wrap.querySelectorAll('.ms-option:not(.ms-option-hidden)').length ===
+    wrap.querySelectorAll('.ms-option.selected:not(.ms-option-hidden)').length;
+  wrap.querySelectorAll('.ms-option:not(.ms-option-hidden)').forEach(opt => {
+    if (allSelected) {
+      opt.classList.remove('selected');
+      opt.querySelector('.ms-check').textContent = '';
+    } else {
+      opt.classList.add('selected');
+      opt.querySelector('.ms-check').textContent = '✓';
+    }
+  });
+  updateMSTrigger(wrapId);
+}
+
+function filterMS(wrapId, query) {
+  const wrap = document.getElementById(wrapId);
+  const q = query.toLowerCase();
+  wrap.querySelectorAll('.ms-option').forEach(opt => {
+    const match = opt.textContent.toLowerCase().includes(q);
+    opt.classList.toggle('ms-option-hidden', !match);
+  });
+}
+
+function getMSValues(wrapId) {
+  const wrap = document.getElementById(wrapId);
+  return [...wrap.querySelectorAll('.ms-option.selected')].map(o => o.dataset.val);
+}
+
+
+// ── MT5 RULES ──
+const MT5_RULES = `You are a senior MQL5 developer. Write clean, compilable MQL5 code for MetaTrader 5 with ZERO errors.
+
+MANDATORY MQL5 RULES:
+1. Always start with #property copyright, #property version, #property description
+2. Use correct MQL5 data types: double, int, bool, string, datetime
+3. Always use ArraySetAsSeries(array, true) before CopyBuffer/CopyRates
+4. iMA, iRSI, iMACD etc. return handles — always check handle != INVALID_HANDLE
+5. Use CopyBuffer(handle, 0, 0, 3, buffer) to get indicator values
+6. OnTick() for EA logic, OnCalculate() for indicator logic
+7. Use PositionSelect(Symbol()) to check open positions before opening new ones
+8. Always use OrderSend() with MqlTradeRequest and MqlTradeResult structs
+9. Risk management: use AccountInfoDouble(ACCOUNT_BALANCE) for lot calculation
+10. Always normalize prices: NormalizeDouble(price, _Digits)
+11. Use SymbolInfoDouble(_Symbol, SYMBOL_ASK/BID) for current prices
+12. Stop loss and take profit in price terms, not pips — convert correctly
+13. For EAs: include input parameters (extern/input) at top for easy optimization
+14. For Indicators: declare indicator buffers globally, set PlotIndexSetInteger properly
+15. Always include proper error handling with GetLastError()
+16. FORBIDDEN: MT4 functions (OrderSend old style), iCustom without proper handle management
+17. Output ONLY raw MQL5 code. No markdown, no backticks, no explanation.`;
+
+async function runMT5EA() {
+  const btn = document.getElementById('ea-btn');
+  const st = getMSValues('ms-ea-strat');
+  const ind = getMSValues('ms-ea-ind');
+  const risk = getSel('ea-riskTags');
+  const extra = getSel('ea-extraTags');
+  const asset = document.getElementById('ea-asset').value;
+  const tf = document.getElementById('ea-tf').value;
+  const desc = document.getElementById('ea-desc').value.trim();
+  if (!st.length && !ind.length && !desc) { setErr('ea-code', 'Select strategy type or describe your EA.'); return; }
+  btn.disabled = true;
+  setLoad('ea-code', 'code');
+  try {
+    const prompt = `Write a complete MQL5 Expert Advisor (.mq5) for MetaTrader 5.
+Asset: ${asset} | Timeframe: ${tf}
+Strategy: ${st.join(', ') || 'trend following'}
+Indicators: ${ind.join(', ') || 'Moving Average'}
+Risk Management: ${risk.join(', ') || 'risk percentage per trade, fixed stop loss in pips'}
+Extra Features: ${extra.join(', ') || 'none'}
+${desc ? 'Description: ' + desc : ''}
+
+Requirements:
+- Full EA with OnInit(), OnDeinit(), OnTick() functions
+- Input parameters for all key settings (lot size, SL pips, TP pips, indicator periods)
+- Proper position management — one trade at a time
+- Buy and sell logic based on selected indicators
+- Stop loss and take profit on every trade
+- Clean comments explaining each section
+Return ONLY raw MQL5 code. No markdown. Start with #property`;
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 4000, system: MT5_RULES, messages: [{ role: "user", content: prompt }] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const code = stripFences(data.content.map(b => b.text || '').join('').trim());
+    setCode('ea-code', code, ['ea-copy', 'ea-save', 'ea-clear']);
+  } catch (e) { setErr('ea-code', e.message); }
+  btn.disabled = false;
+}
+
+async function runMT5Ind() {
+  const btn = document.getElementById('mi-btn');
+  const types = getMSValues('ms-mi-type');
+  const base = getMSValues('ms-mi-base');
+  const display = document.getElementById('mi-display').value;
+  const arrows = document.getElementById('mi-arrows').value;
+  const alerts = getSel('mi-alertTags');
+  const desc = document.getElementById('mi-desc').value.trim();
+  if (!types.length && !base.length && !desc) { setErr('mi-code', 'Select indicator type or describe what you want.'); return; }
+  btn.disabled = true;
+  setLoad('mi-code', 'code');
+  try {
+    const prompt = `Write a complete MQL5 Custom Indicator (.mq5) for MetaTrader 5.
+Type: ${types.join(', ') || 'trend direction overlay'}
+Based On: ${base.join(', ') || 'Moving Average'}
+Display: ${display}
+Signals: ${arrows}
+Alerts: ${alerts.join(', ') || 'popup alert'}
+${desc ? 'Description: ' + desc : ''}
+
+Requirements:
+- Full indicator with OnInit() and OnCalculate() functions
+- Proper indicator buffers declared and initialized
+- SetIndexBuffer() and PlotIndexSetInteger() for all buffers
+- Input parameters for all key settings (period, colors, alert toggle)
+- Buy/sell arrow signals if requested
+- Alert calls (Alert(), SendMail(), SendNotification()) as selected
+- Clean comments explaining each section
+Return ONLY raw MQL5 code. No markdown. Start with #property`;
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 3000, system: MT5_RULES, messages: [{ role: "user", content: prompt }] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const code = stripFences(data.content.map(b => b.text || '').join('').trim());
+    setCode('mi-code', code, ['mi-copy', 'mi-save', 'mi-clear']);
+  } catch (e) { setErr('mi-code', e.message); }
+  btn.disabled = false;
+}
+
+// ── INIT ──
+applyTheme(currentTheme);
+updateCount();
+</script>
+
+<!-- MT5 EA BUILDER -->
+<div class="page" id="page-mt5ea">
+  <div class="split">
+    <div class="card input-panel">
+      <div class="card-head">
+        <div class="card-dot" style="background:#00bcd4;box-shadow:0 0 6px #00bcd4"></div>
+        <span class="card-title">MT5 Expert Advisor Builder</span>
+      </div>
+      <div class="card-body">
+        <div class="info-box"><strong>MT5 EA Builder</strong> — generates complete MQL5 Expert Advisors ready to compile and run in MetaTrader 5. No coding required.</div>
+
+        <div><label>Strategy Type</label>
+          <div class="ms-wrap" id="ms-ea-strat">
+            <div class="ms-trigger" onclick="toggleMS('ms-ea-strat')">
+              <span class="ms-placeholder">Select strategy types...</span>
+            </div>
+            <span class="ms-arrow">▼</span>
+            <div class="ms-dropdown">
+              <input class="ms-search" placeholder="Search..." oninput="filterMS('ms-ea-strat',this.value)">
+              <div class="ms-select-all" onclick="selectAllMS('ms-ea-strat')">☑ Select All</div>
+              <div class="ms-divider"></div>
+              <div class="ms-option" data-val="trend following" onclick="toggleMSOption(this,'ms-ea-strat')"><div class="ms-check"></div>Trend Following</div>
+              <div class="ms-option" data-val="mean reversion" onclick="toggleMSOption(this,'ms-ea-strat')"><div class="ms-check"></div>Mean Reversion</div>
+              <div class="ms-option" data-val="breakout" onclick="toggleMSOption(this,'ms-ea-strat')"><div class="ms-check"></div>Breakout</div>
+              <div class="ms-option" data-val="scalping" onclick="toggleMSOption(this,'ms-ea-strat')"><div class="ms-check"></div>Scalping</div>
+              <div class="ms-option" data-val="smart money concepts (SMC)" onclick="toggleMSOption(this,'ms-ea-strat')"><div class="ms-check"></div>SMC / Smart Money</div>
+              <div class="ms-option" data-val="swing trading" onclick="toggleMSOption(this,'ms-ea-strat')"><div class="ms-check"></div>Swing Trading</div>
+              <div class="ms-option" data-val="grid trading" onclick="toggleMSOption(this,'ms-ea-strat')"><div class="ms-check"></div>Grid Trading</div>
+              <div class="ms-option" data-val="momentum" onclick="toggleMSOption(this,'ms-ea-strat')"><div class="ms-check"></div>Momentum</div>
+            </div>
+          </div>
+        </div>
+
+        <div><label>Indicators / Entry Logic</label>
+          <div class="ms-wrap" id="ms-ea-ind">
+            <div class="ms-trigger" onclick="toggleMS('ms-ea-ind')">
+              <span class="ms-placeholder">Select indicators...</span>
+            </div>
+            <span class="ms-arrow">▼</span>
+            <div class="ms-dropdown">
+              <input class="ms-search" placeholder="Search..." oninput="filterMS('ms-ea-ind',this.value)">
+              <div class="ms-select-all" onclick="selectAllMS('ms-ea-ind')">☑ Select All</div>
+              <div class="ms-divider"></div>
+              <div class="ms-option" data-val="Moving Average (MA)" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>Moving Average (MA)</div>
+              <div class="ms-option" data-val="RSI" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>RSI</div>
+              <div class="ms-option" data-val="MACD" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>MACD</div>
+              <div class="ms-option" data-val="Bollinger Bands" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>Bollinger Bands</div>
+              <div class="ms-option" data-val="Stochastic Oscillator" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>Stochastic Oscillator</div>
+              <div class="ms-option" data-val="ATR" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>ATR</div>
+              <div class="ms-option" data-val="CCI" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>CCI</div>
+              <div class="ms-option" data-val="Ichimoku" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>Ichimoku</div>
+              <div class="ms-option" data-val="Parabolic SAR" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>Parabolic SAR</div>
+              <div class="ms-option" data-val="ADX" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>ADX</div>
+              <div class="ms-option" data-val="Support and Resistance levels" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>Support & Resistance</div>
+              <div class="ms-option" data-val="Fibonacci Retracement" onclick="toggleMSOption(this,'ms-ea-ind')"><div class="ms-check"></div>Fibonacci Retracement</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div><label>Asset / Symbol</label>
+            <select id="ea-asset">
+              <option value="Forex">Forex</option>
+              <option value="Gold (XAUUSD)">Gold (XAUUSD)</option>
+              <option value="Indices">Indices</option>
+              <option value="Crypto">Crypto</option>
+              <option value="Commodities">Commodities</option>
+            </select>
+          </div>
+          <div><label>Timeframe</label>
+            <select id="ea-tf">
+              <option value="PERIOD_M1">M1</option>
+              <option value="PERIOD_M5">M5</option>
+              <option value="PERIOD_M15">M15</option>
+              <option value="PERIOD_H1" selected>H1</option>
+              <option value="PERIOD_H4">H4</option>
+              <option value="PERIOD_D1">D1</option>
+            </select>
+          </div>
+        </div>
+
+        <div><label>Risk Management</label>
+          <div class="tags" id="ea-riskTags">
+            <span class="tag" data-val="fixed lot size">Fixed Lot</span>
+            <span class="tag active" data-val="risk percentage per trade">% Risk/Trade</span>
+            <span class="tag" data-val="ATR-based stop loss">ATR SL</span>
+            <span class="tag active" data-val="fixed stop loss in pips">Fixed SL Pips</span>
+            <span class="tag active" data-val="take profit at 2:1 RR">2:1 RR</span>
+            <span class="tag" data-val="trailing stop loss">Trailing Stop</span>
+            <span class="tag" data-val="breakeven after 1R">Breakeven</span>
+          </div>
+        </div>
+
+        <div><label>Extra Features</label>
+          <div class="tags" id="ea-extraTags">
+            <span class="tag" data-val="trade only during specific hours">Session Filter</span>
+            <span class="tag" data-val="max trades per day limit">Max Daily Trades</span>
+            <span class="tag" data-val="news filter pause trading">News Filter</span>
+            <span class="tag" data-val="multi-timeframe confirmation">MTF Confirmation</span>
+            <span class="tag" data-val="send email alerts on trade">Email Alerts</span>
+            <span class="tag" data-val="push notifications on trade">Push Notifications</span>
+          </div>
+        </div>
+
+        <div><label>Describe Your Strategy (optional)</label>
+          <textarea id="ea-desc" rows="4" placeholder="e.g. Buy when 20 EMA crosses above 50 EMA on H1, RSI above 50, SL below recent swing low, TP at 2R..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="ea-btn" onclick="runMT5EA()" style="background:linear-gradient(135deg,#00bcd4,#006080);">🤖 Generate MT5 EA</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-dot" style="background:#00bcd4;box-shadow:0 0 6px #00bcd4"></div>
+        <span class="card-title">Generated MQL5 Expert Advisor</span>
+        <div class="card-actions">
+          <button class="btn-sm" id="ea-copy" onclick="copyCode('ea-code','ea-copy')" style="display:none">Copy</button>
+          <button class="btn-sm orange" id="ea-save" onclick="openSave('ea-code','MT5 EA')" style="display:none">Save</button>
+          <button class="btn-sm" id="ea-clear" onclick="clearOutput('ea-code',['ea-copy','ea-save','ea-clear'])" style="display:none">Clear</button>
+        </div>
+      </div>
+      <div id="ea-code" class="code-out">
+        <div class="placeholder">
+          <div class="ph-icon">🤖</div>
+          <div class="ph-text">Your MQL5 Expert Advisor will appear here.<br><br>
+            <span style="font-size:11px;font-family:var(--font-mono);color:var(--muted);">Save as <strong style="color:var(--a1)">.mq5</strong> file and compile in MetaEditor</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to use MT5 EA -->
+  <div style="margin-top:16px;">
+    <div class="info-box">
+      <strong>How to use in MT5:</strong> Copy the code → Open MetaEditor (F4 in MT5) → File → New → Expert Advisor → Paste code → Compile (F7) → Drag EA onto chart from Navigator panel.
+    </div>
+  </div>
+</div>
+
+<!-- MT5 INDICATOR BUILDER -->
+<div class="page" id="page-mt5ind">
+  <div class="split">
+    <div class="card input-panel">
+      <div class="card-head">
+        <div class="card-dot" style="background:#ff9f43;box-shadow:0 0 6px #ff9f43"></div>
+        <span class="card-title">MT5 Indicator Builder</span>
+      </div>
+      <div class="card-body">
+        <div class="info-box"><strong>MT5 Indicator</strong> — generates custom MQL5 indicators that display on your MetaTrader 5 chart. Compiled and attached just like any built-in indicator.</div>
+
+        <div><label>Indicator Category</label>
+          <div class="ms-wrap" id="ms-mi-type">
+            <div class="ms-trigger" onclick="toggleMS('ms-mi-type')">
+              <span class="ms-placeholder">Select indicator type...</span>
+            </div>
+            <span class="ms-arrow">▼</span>
+            <div class="ms-dropdown">
+              <input class="ms-search" placeholder="Search..." oninput="filterMS('ms-mi-type',this.value)">
+              <div class="ms-divider"></div>
+              <div class="ms-option" data-val="trend direction overlay" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Trend Direction (Overlay)</div>
+              <div class="ms-option" data-val="oscillator in separate window" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Oscillator (Separate Window)</div>
+              <div class="ms-option" data-val="support and resistance zones" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Support & Resistance Zones</div>
+              <div class="ms-option" data-val="fair value gaps highlighted as boxes" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Fair Value Gaps (FVG)</div>
+              <div class="ms-option" data-val="order blocks as rectangles" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Order Blocks</div>
+              <div class="ms-option" data-val="break of structure labels" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Break of Structure (BOS)</div>
+              <div class="ms-option" data-val="session highlighter (London, NY, Tokyo)" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Session Highlighter</div>
+              <div class="ms-option" data-val="candlestick pattern detector" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Candlestick Patterns</div>
+              <div class="ms-option" data-val="volume analysis" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Volume Analysis</div>
+              <div class="ms-option" data-val="custom moving average" onclick="toggleMSOption(this,'ms-mi-type')"><div class="ms-check"></div>Custom Moving Average</div>
+            </div>
+          </div>
+        </div>
+
+        <div><label>Based On</label>
+          <div class="ms-wrap" id="ms-mi-base">
+            <div class="ms-trigger" onclick="toggleMS('ms-mi-base')">
+              <span class="ms-placeholder">Select base calculations...</span>
+            </div>
+            <span class="ms-arrow">▼</span>
+            <div class="ms-dropdown">
+              <input class="ms-search" placeholder="Search..." oninput="filterMS('ms-mi-base',this.value)">
+              <div class="ms-divider"></div>
+              <div class="ms-option" data-val="Moving Average" onclick="toggleMSOption(this,'ms-mi-base')"><div class="ms-check"></div>Moving Average</div>
+              <div class="ms-option" data-val="RSI" onclick="toggleMSOption(this,'ms-mi-base')"><div class="ms-check"></div>RSI</div>
+              <div class="ms-option" data-val="MACD" onclick="toggleMSOption(this,'ms-mi-base')"><div class="ms-check"></div>MACD</div>
+              <div class="ms-option" data-val="ATR" onclick="toggleMSOption(this,'ms-mi-base')"><div class="ms-check"></div>ATR</div>
+              <div class="ms-option" data-val="Stochastic" onclick="toggleMSOption(this,'ms-mi-base')"><div class="ms-check"></div>Stochastic</div>
+              <div class="ms-option" data-val="Bollinger Bands" onclick="toggleMSOption(this,'ms-mi-base')"><div class="ms-check"></div>Bollinger Bands</div>
+              <div class="ms-option" data-val="CCI" onclick="toggleMSOption(this,'ms-mi-base')"><div class="ms-check"></div>CCI</div>
+              <div class="ms-option" data-val="price action (highs/lows)" onclick="toggleMSOption(this,'ms-mi-base')"><div class="ms-check"></div>Price Action (Highs/Lows)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div><label>Display Location</label>
+            <select id="mi-display">
+              <option value="on the main chart (DRAW_LINE or DRAW_ARROW)">Main Chart</option>
+              <option value="in a separate sub-window (DRAW_HISTOGRAM or DRAW_LINE)">Separate Window</option>
+              <option value="both main chart and sub-window">Both</option>
+            </select>
+          </div>
+          <div><label>Signal Arrows</label>
+            <select id="mi-arrows">
+              <option value="yes, add buy and sell arrow signals">Yes — Buy/Sell Arrows</option>
+              <option value="no arrows, just the indicator line">No Arrows</option>
+            </select>
+          </div>
+        </div>
+
+        <div><label>Alerts</label>
+          <div class="tags" id="mi-alertTags">
+            <span class="tag active" data-val="MT5 alert popup">Popup Alert</span>
+            <span class="tag" data-val="email alert">Email Alert</span>
+            <span class="tag" data-val="push notification">Push Notification</span>
+            <span class="tag" data-val="sound alert">Sound Alert</span>
+          </div>
+        </div>
+
+        <div><label>Describe What You Want</label>
+          <textarea id="mi-desc" rows="4" placeholder="e.g. Show FVG boxes on chart, colour green for bullish, red for bearish, add label with size of gap..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="mi-btn" onclick="runMT5Ind()" style="background:linear-gradient(135deg,#ff9f43,#cc6600);">📉 Generate MT5 Indicator</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-dot" style="background:#ff9f43;box-shadow:0 0 6px #ff9f43"></div>
+        <span class="card-title">Generated MQL5 Indicator</span>
+        <div class="card-actions">
+          <button class="btn-sm" id="mi-copy" onclick="copyCode('mi-code','mi-copy')" style="display:none">Copy</button>
+          <button class="btn-sm orange" id="mi-save" onclick="openSave('mi-code','MT5 Indicator')" style="display:none">Save</button>
+          <button class="btn-sm" id="mi-clear" onclick="clearOutput('mi-code',['mi-copy','mi-save','mi-clear'])" style="display:none">Clear</button>
+        </div>
+      </div>
+      <div id="mi-code" class="code-out">
+        <div class="placeholder">
+          <div class="ph-icon">📉</div>
+          <div class="ph-text">Your MQL5 Indicator will appear here.<br><br>
+            <span style="font-size:11px;font-family:var(--font-mono);color:var(--muted);">Save as <strong style="color:var(--a1)">.mq5</strong> in MT5 Indicators folder and compile</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px;">
+    <div class="info-box">
+      <strong>How to install in MT5:</strong> Copy code → Open MetaEditor (F4) → File → New → Custom Indicator → Paste code → Compile (F7) → Find indicator in Navigator under Custom Indicators → Drag onto chart.
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
